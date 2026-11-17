@@ -1,0 +1,107 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ course.title }} | Zenit-mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-5xl px-6 py-12">
+        <a href="{{ path('app_course_index') }}" class="link">
+            Retour aux formations
+        </a>
+
+        <header class="my-8">
+            <span class="badge badge-primary badge-outline">
+                {{ course.category.name }}
+            </span>
+
+            <h1 class="mt-4 text-4xl font-bold">{{ course.title }}</h1>
+        </header>
+
+        <div class="tabs tabs-lift">
+            <input
+                type="radio"
+                name="course_tabs"
+                class="tab"
+                aria-label="Présentation"
+                checked
+            >
+
+            <div class="tab-content border-base-300 bg-base-100 p-6 md:p-10">
+                <h2 class="mb-6 text-2xl font-bold">
+                    Informations sur la formation
+                </h2>
+
+                <dl class="grid gap-6 sm:grid-cols-2">
+                    <div>
+                        <dt class="font-semibold">Catégorie</dt>
+                        <dd>{{ course.category.name }}</dd>
+                    </div>
+
+                    <div>
+                        <dt class="font-semibold">Niveau</dt>
+                        <dd title="{{ course.level.prerequisite }}">
+                            {{ course.level.name }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt class="font-semibold">Durée estimée</dt>
+                        <dd>
+                            {% set hours = course.durationMinutes // 60 %}
+                            {% set minutes = course.durationMinutes % 60 %}
+
+                            {% if hours > 0 %}
+                                {{ hours }} h{% if minutes > 0 %} {{ minutes }} min{% endif %}
+                            {% else %}
+                                {{ minutes }} min
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt class="font-semibold">Prix</dt>
+                        <dd class="text-2xl font-bold text-primary">
+                            {{ (course.priceInCents / 100)|number_format(2, ',', ' ') }} €
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt class="font-semibold">Formateur</dt>
+                        <dd>
+                            {{ course.trainer.firstName }}
+                            {{ course.trainer.lastName }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt class="font-semibold">Prérequis</dt>
+                        <dd>{{ course.level.prerequisite }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <input
+                type="radio"
+                name="course_tabs"
+                class="tab"
+                aria-label="Description"
+            >
+
+            <div class="tab-content border-base-300 bg-base-100 p-6 md:p-10">
+                <h2 class="mb-4 text-2xl font-bold">
+                    À propos de cette formation
+                </h2>
+
+                <p class="whitespace-pre-line">{{ course.description }}</p>
+
+                {% if course.trainer.biography %}
+                    <h3 class="mb-3 mt-8 text-xl font-semibold">
+                        À propos du formateur
+                    </h3>
+
+                    <p class="whitespace-pre-line">{{ course.trainer.biography }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+{% endblock %}

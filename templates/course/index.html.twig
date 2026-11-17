@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nos formations | Zenit-mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-7xl px-6 py-12">
+        <a href="{{ path('app_home') }}" class="link">
+            Retour à l’accueil
+        </a>
+
+        <h1 class="mt-6 text-4xl font-bold">Nos formations</h1>
+
+        <nav aria-label="Filtrer par catégorie" class="my-8 flex flex-wrap gap-3">
+            <a
+                href="{{ path('app_course_index') }}"
+                class="btn btn-sm {{ selectedCategory is null ? 'btn-primary' : 'btn-outline' }}"
+                {% if selectedCategory is null %}aria-current="page"{% endif %}
+            >
+                Toutes
+            </a>
+
+            {% for category in categories %}
+                {% set active = selectedCategory is not null
+                    and selectedCategory.id == category.id %}
+
+                <a
+                    href="{{ path('app_course_index', {categorie: category.slug}) }}"
+                    class="btn btn-sm {{ active ? 'btn-primary' : 'btn-outline' }}"
+                    {% if active %}aria-current="page"{% endif %}
+                >
+                    {{ category.name }}
+                </a>
+            {% endfor %}
+        </nav>
+
+        <p class="mb-6">{{ total }} formation(s) disponible(s)</p>
+
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {% for course in courses %}
+                <article class="card border border-base-300 bg-base-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="flex flex-wrap gap-2">
+                            <span class="badge badge-primary badge-outline">
+                                {{ course.category.name }}
+                            </span>
+
+                            <span
+                                class="badge badge-ghost"
+                                title="{{ course.level.prerequisite }}"
+                            >
+                                {{ course.level.name }}
+                            </span>
+                        </div>
+
+                        <h2 class="card-title mt-3">{{ course.title }}</h2>
+
+                        <p class="mt-2">{{ course.description }}</p>
+
+                        <div class="mt-4 flex items-center justify-between gap-3">
+                            <span class="text-sm">
+                                {% set hours = course.durationMinutes // 60 %}
+                                {% set minutes = course.durationMinutes % 60 %}
+
+                                {% if hours > 0 %}
+                                    {{ hours }} h{% if minutes > 0 %} {{ minutes }} min{% endif %}
+                                {% else %}
+                                    {{ minutes }} min
+                                {% endif %}
+                            </span>
+
+                            <span class="text-xl font-bold text-primary">
+                                {{ (course.priceInCents / 100)|number_format(2, ',', ' ') }} €
+                            </span>
+                        </div>
+                        <div class="card-actions mt-4">
+                            <a
+                                href="{{ path('app_course_show', {slug: course.slug}) }}"
+                                class="btn btn-primary"
+                            >
+                                Voir la formation
+                                <span class="sr-only"> : {{ course.title }}</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            {% else %}
+                <p class="col-span-full">
+                    Aucune formation publiée dans cette catégorie.
+                </p>
+            {% endfor %}
+        </div>
+
+        {% if pages > 1 %}
+            {% set filters = selectedCategory
+                ? {categorie: selectedCategory.slug}
+                : {} %}
+
+            <nav aria-label="Pagination" class="mt-10 flex items-center justify-center gap-4">
+                {% if page > 1 %}
+                    <a
+                        class="btn btn-outline"
+                        href="{{ path('app_course_index', filters|merge({page: page - 1})) }}"
+                    >
+                        Précédent
+                    </a>
+                {% endif %}
+
+                <span aria-current="page">Page {{ page }} sur {{ pages }}</span>
+
+                {% if page < pages %}
+                    <a
+                        class="btn btn-outline"
+                        href="{{ path('app_course_index', filters|merge({page: page + 1})) }}"
+                    >
+                        Suivant
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </main>
+{% endblock %}

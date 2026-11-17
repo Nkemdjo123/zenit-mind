@@ -3,24 +3,91 @@
 {% block title %}Accueil | Zenit-mind{% endblock %}
 
 {% block body %}
-    <main class="min-h-screen bg-base-200 flex items-center justify-center p-6">
-        <section class="card bg-base-100 w-full max-w-xl shadow-xl">
-            <div class="card-body items-center text-center">
-                <span class="badge badge-primary">Plateforme de formations</span>
+    <main>
+        <section class="hero bg-base-200 py-20">
+            <div class="hero-content text-center">
+                <div class="max-w-2xl">
+                    <span class="badge badge-primary">Zenit-mind</span>
 
-                <h1 class="card-title text-4xl mt-4">Zenit-mind</h1>
+                    <h1 class="mt-6 text-4xl font-bold md:text-5xl">
+                        Développez vos compétences à votre rythme
+                    </h1>
 
-                <p class="py-4">
-                    Symfony, Tailwind CSS et DaisyUI fonctionnent ensemble.
-                </p>
+                    <p class="py-6 text-lg">
+                        Informatique, bureautique, design, langues et
+                        comptabilité : découvrez nos formations.
+                    </p>
 
-                <a href="#verification" class="btn btn-primary">
-                    Vérifier l’installation
-                </a>
+                    <a href="{{ path('app_course_index') }}" class="btn btn-primary">
+                        Découvrir toutes les formations
+                    </a>
+                </div>
+            </div>
+        </section>
 
-                <p id="verification" class="mt-4 text-success">
-                    Première page prête !
-                </p>
+        <section id="formations" class="mx-auto max-w-7xl px-6 py-16">
+            <h2 class="mb-8 text-3xl font-bold">
+                Nos dernières formations
+            </h2>
+
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {% for course in courses %}
+                    <article class="card bg-base-100 border border-base-300 shadow-sm">
+                        <div class="card-body">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="badge badge-primary badge-outline">
+                                    {{ course.category.name }}
+                                </span>
+
+                                <span
+                                    class="badge badge-ghost"
+                                    title="{{ course.level.prerequisite }}"
+                                >
+                                    {{ course.level.name }}
+                                </span>
+                            </div>
+
+                            <h3 class="card-title mt-3">
+                                {{ course.title }}
+                            </h3>
+
+                            <p class="mt-2">
+                                {{ course.description }}
+                            </p>
+
+                            <div class="mt-4 flex items-center justify-between gap-3">
+                                <span class="text-sm">
+                                    {% set hours = course.durationMinutes // 60 %}
+                                    {% set minutes = course.durationMinutes % 60 %}
+
+                                    {% if hours > 0 %}
+                                        {{ hours }} h{% if minutes > 0 %} {{ minutes }} min{% endif %}
+                                    {% else %}
+                                        {{ minutes }} min
+                                    {% endif %}
+                                </span>
+
+                                <span class="text-xl font-bold text-primary">
+                                    {{ (course.priceInCents / 100)|number_format(2, ',', ' ') }} €
+                                </span>
+                            </div>
+
+                            <div class="card-actions mt-4">
+                                <a
+                                    href="{{ path('app_course_show', {slug: course.slug}) }}"
+                                    class="btn btn-primary"
+                                >
+                                    Voir la formation
+                                    <span class="sr-only"> : {{ course.title }}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% else %}
+                    <p class="col-span-full">
+                        Aucune formation publiée pour le moment.
+                    </p>
+                {% endfor %}
             </div>
         </section>
     </main>
