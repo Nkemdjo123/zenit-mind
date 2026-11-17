@@ -30,27 +30,28 @@ final class Version20261117164051 extends AbstractMigration
         $this->addSql('ALTER TABLE course ENGINE = InnoDB');
         $this->addSql('ALTER TABLE messenger_messages ENGINE = InnoDB');
 
-        $this->addSql(
-            'ALTER TABLE course ADD CONSTRAINT FK_169E6FB912469DE2
-            FOREIGN KEY (category_id) REFERENCES category (id)'
-        );
+        $course = $schema->getTable('course');
 
-        $this->addSql(
-            'ALTER TABLE course ADD CONSTRAINT FK_169E6FB95FB14BA7
-            FOREIGN KEY (level_id) REFERENCES level (id)'
-        );
+        if (!$course->hasForeignKey('FK_169E6FB912469DE2')) {
+            $this->addSql('ALTER TABLE course ADD CONSTRAINT FK_169E6FB912469DE2
+                FOREIGN KEY (category_id) REFERENCES category (id)');
+        }
 
-        $this->addSql(
-            'ALTER TABLE course ADD CONSTRAINT FK_169E6FB9FB08EDF6
-            FOREIGN KEY (trainer_id) REFERENCES `user` (id)'
-        );
+        if (!$course->hasForeignKey('FK_169E6FB95FB14BA7')) {
+            $this->addSql('ALTER TABLE course ADD CONSTRAINT FK_169E6FB95FB14BA7
+                FOREIGN KEY (level_id) REFERENCES level (id)');
+        }
+
+        if (!$course->hasForeignKey('FK_169E6FB9FB08EDF6')) {
+            $this->addSql('ALTER TABLE course ADD CONSTRAINT FK_169E6FB9FB08EDF6
+                FOREIGN KEY (trainer_id) REFERENCES `user` (id)');
+        }
     }
 
     public function down(Schema $schema): void
     {
-        // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE course DROP FOREIGN KEY FK_169E6FB912469DE2');
-        $this->addSql('ALTER TABLE course DROP FOREIGN KEY FK_169E6FB95FB14BA7');
-        $this->addSql('ALTER TABLE course DROP FOREIGN KEY FK_169E6FB9FB08EDF6');
+        $this->throwIrreversibleMigrationException(
+            'La correction InnoDB doit être conservée.'
+        );
     }
 }
