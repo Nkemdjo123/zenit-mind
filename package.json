@@ -1,0 +1,29 @@
+{
+  "name": "zenit-mind",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "watch:css": "tailwindcss -i ./frontend/styles/app.css -o ./assets/styles/app.css --watch",
+    "build:css": "tailwindcss -i ./frontend/styles/app.css -o ./assets/styles/app.css --minify"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nkemdjo123/zenit-mind.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Nkemdjo123/zenit-mind/issues"
+  },
+  "homepage": "https://github.com/Nkemdjo123/zenit-mind#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "daisyui": "^5.8.1",
+    "tailwindcss": "^4.3.5"
+  }
+}

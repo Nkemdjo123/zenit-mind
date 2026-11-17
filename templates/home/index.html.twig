@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil | Zenit-mind{% endblock %}
+
+{% block body %}
+    <main class="min-h-screen bg-base-200 flex items-center justify-center p-6">
+        <section class="card bg-base-100 w-full max-w-xl shadow-xl">
+            <div class="card-body items-center text-center">
+                <span class="badge badge-primary">Plateforme de formations</span>
+
+                <h1 class="card-title text-4xl mt-4">Zenit-mind</h1>
+
+                <p class="py-4">
+                    Symfony, Tailwind CSS et DaisyUI fonctionnent ensemble.
+                </p>
+
+                <a href="#verification" class="btn btn-primary">
+                    Vérifier l’installation
+                </a>
+
+                <p id="verification" class="mt-4 text-success">
+                    Première page prête !
+                </p>
+            </div>
+        </section>
+    </main>
+{% endblock %}
