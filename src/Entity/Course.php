@@ -1,0 +1,248 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\CourseRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ORM\Entity(repositoryClass: CourseRepository::class)]
+#[UniqueEntity(
+    fields: ['slug'],
+    message: 'Ce slug est déjà utilisé par une autre formation.'
+)]
+
+class Course
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column(length: 180)]
+    #[Assert\NotBlank(message: 'Le titre est obligatoire.')]
+    #[Assert\Length(max: 180)]
+    private ?string $title = null;
+
+    #[ORM\Column(length: 191, unique: true)]
+    #[Assert\NotBlank(message: 'Le slug est obligatoire.')]
+    #[Assert\Length(max: 191)]
+    #[Assert\Regex(
+        pattern: '/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/',
+        message: 'Utilisez des lettres minuscules sans accents, des chiffres et des tirets entre les mots.'
+    )]
+    private ?string $slug = null;
+
+    #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: 'La description est obligatoire.')]
+    #[Assert\Length(max: 10000)]
+    private ?string $description = null;
+
+    #[ORM\Column]
+    #[Assert\NotNull(message: 'Le prix est obligatoire.')]
+    #[Assert\PositiveOrZero(message: 'Le prix ne peut pas être négatif.')]
+    private ?int $priceInCents = null;
+
+    #[ORM\Column]
+    #[Assert\NotNull(message: 'La durée est obligatoire.')]
+    #[Assert\Positive(message: 'La durée doit être supérieure à zéro.')]
+    private ?int $durationMinutes = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imageName = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $programName = null;
+
+    #[ORM\Column]
+    private ?bool $isPublished = false;
+
+    #[ORM\Column]
+    private ?\DateTimeImmutable $createdAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
+
+    #[ORM\ManyToOne(inversedBy: 'courses')]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Choisissez une catégorie.')]
+    private ?Category $category = null;
+
+    #[ORM\ManyToOne(inversedBy: 'courses')]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Choisissez un niveau.')]
+    private ?Level $level = null;
+
+    #[ORM\ManyToOne(inversedBy: 'taughtCourses')]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Choisissez un formateur.')]
+    private ?User $trainer = null;
+
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getTitle(): ?string
+    {
+        return $this->title;
+    }
+
+    public function setTitle(string $title): static
+    {
+        $this->title = $title;
+
+        return $this;
+    }
+
+    public function getSlug(): ?string
+    {
+        return $this->slug;
+    }
+
+    public function setSlug(string $slug): static
+    {
+        $this->slug = $slug;
+
+        return $this;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(string $description): static
+    {
+        $this->description = $description;
+
+        return $this;
+    }
+
+    public function getPriceInCents(): ?int
+    {
+        return $this->priceInCents;
+    }
+
+    public function setPriceInCents(int $priceInCents): static
+    {
+        $this->priceInCents = $priceInCents;
+
+        return $this;
+    }
+
+    public function getDurationMinutes(): ?int
+    {
+        return $this->durationMinutes;
+    }
+
+    public function setDurationMinutes(int $durationMinutes): static
+    {
+        $this->durationMinutes = $durationMinutes;
+
+        return $this;
+    }
+
+    public function getImageName(): ?string
+    {
+        return $this->imageName;
+    }
+
+    public function setImageName(?string $imageName): static
+    {
+        $this->imageName = $imageName;
+
+        return $this;
+    }
+
+    public function getProgramName(): ?string
+    {
+        return $this->programName;
+    }
+
+    public function setProgramName(?string $programName): static
+    {
+        $this->programName = $programName;
+
+        return $this;
+    }
+
+    public function isPublished(): ?bool
+    {
+        return $this->isPublished;
+    }
+
+    public function setIsPublished(bool $isPublished): static
+    {
+        $this->isPublished = $isPublished;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): ?\DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+
+        return $this;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
+    {
+        $this->updatedAt = $updatedAt;
+
+        return $this;
+    }
+
+    public function getCategory(): ?Category
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?Category $category): static
+    {
+        $this->category = $category;
+
+        return $this;
+    }
+
+    public function getLevel(): ?Level
+    {
+        return $this->level;
+    }
+
+    public function setLevel(?Level $level): static
+    {
+        $this->level = $level;
+
+        return $this;
+    }
+
+    public function getTrainer(): ?User
+    {
+        return $this->trainer;
+    }
+
+    public function setTrainer(?User $trainer): static
+    {
+        $this->trainer = $trainer;
+
+        return $this;
+    }
+}
