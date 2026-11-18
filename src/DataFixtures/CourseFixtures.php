@@ -29,90 +29,112 @@ final class CourseFixtures extends Fixture implements DependentFixtureInterface
 
     public function load(ObjectManager $manager): void
     {
-        $trainer = $manager->getRepository(User::class)->findOneBy([
-            'email' => 'formateur@zenit-mind.test',
-        ]);
-
-        $level = $manager->getRepository(Level::class)->findOneBy([
-            'name' => 'Débutant',
-        ]);
-
-        if ($trainer === null || $level === null) {
-            throw new \RuntimeException(
-                'Le formateur de démonstration et le niveau Débutant sont nécessaires.'
-            );
-        }
-
-        $courses = [
-            [
-                'title' => 'Les bases de PHP',
-                'category' => 'informatique',
-                'description' => 'Découvrez les variables, les conditions, les boucles et les fonctions pour écrire vos premiers programmes PHP.',
-                'price' => 4990,
-                'duration' => 360,
+        $catalogue = [
+            'informatique' => [
+                'Les bases de PHP',
+                'Créer une application avec Symfony',
+                'JavaScript pour débutants',
+                'Concevoir une base de données MySQL',
+                'Créer des interfaces avec HTML et CSS',
             ],
-            [
-                'title' => 'Bien débuter avec Excel',
-                'category' => 'bureautique',
-                'description' => 'Apprenez à organiser un tableau, utiliser les formules de base et présenter vos données.',
-                'price' => 3990,
-                'duration' => 240,
+            'bureautique' => [
+                'Bien débuter avec Excel',
+                'Rédiger des documents avec Word',
+                'Créer des présentations avec PowerPoint',
+                'Organiser son travail avec Outlook',
+                'Analyser des données avec Excel',
             ],
-            [
-                'title' => 'Les fondamentaux du design graphique',
-                'category' => 'design',
-                'description' => 'Découvrez les couleurs, la typographie et la composition pour créer vos premiers visuels.',
-                'price' => 5990,
-                'duration' => 300,
+            'design' => [
+                'Les fondamentaux du design graphique',
+                'Créer des visuels avec Canva',
+                'Retoucher des images avec Photoshop',
+                'Dessiner des illustrations vectorielles',
+                'Concevoir une interface avec Figma',
             ],
-            [
-                'title' => 'Anglais pour débutants',
-                'category' => 'langues',
-                'description' => 'Apprenez à vous présenter, poser des questions simples et utiliser le vocabulaire du quotidien.',
-                'price' => 4490,
-                'duration' => 480,
+            'langues' => [
+                'Anglais pour débutants',
+                'Anglais professionnel',
+                'Français : améliorer son expression écrite',
+                'Néerlandais pour débutants',
+                'Espagnol pour débutants',
             ],
-            [
-                'title' => 'Introduction à la comptabilité',
-                'category' => 'comptabilite',
-                'description' => 'Comprenez les notions de débit, crédit, bilan et compte de résultat à travers des exemples simples.',
-                'price' => 5490,
-                'duration' => 360,
+            'comptabilite' => [
+                'Introduction à la comptabilité',
+                'Comprendre le bilan comptable',
+                'Enregistrer les opérations courantes',
+                'Comprendre les principes de la TVA',
+                'Construire un budget prévisionnel',
             ],
         ];
 
         $courseRepository = $manager->getRepository(Course::class);
         $categoryRepository = $manager->getRepository(Category::class);
 
-        foreach ($courses as $data) {
-            $slug = $this->slugGenerator->generate($data['title']);
+        $levels = $manager->getRepository(Level::class)->findBy(
+            [],
+            ['id' => 'ASC'],
+        );
 
-            if ($courseRepository->findOneBy(['slug' => $slug]) !== null) {
-                continue;
-            }
+        $users = $manager->getRepository(User::class)->findBy(
+            ['isActive' => true],
+            ['id' => 'ASC'],
+        );
 
+        $trainers = array_values(array_filter(
+            $users,
+            static fn (User $user): bool =>
+                in_array('ROLE_TRAINER', $user->getRoles(), true),
+        ));
+
+        if (count($trainers) < 5 || $levels === []) {
+            throw new \RuntimeException(
+                'Chargez les niveaux et au moins cinq formateurs actifs.'
+            );
+        }
+
+        $categoryIndex = 0;
+
+        foreach ($catalogue as $categorySlug => $titles) {
             $category = $categoryRepository->findOneBy([
-                'slug' => $data['category'],
+                'slug' => $categorySlug,
             ]);
 
             if ($category === null) {
                 throw new \RuntimeException(
-                    'Catégorie introuvable : '.$data['category']
+                    'Catégorie introuvable : '.$categorySlug
                 );
             }
 
-            $course = new Course();
-            $course->setTitle($data['title']);
-            $course->setSlug($slug);
-            $course->setDescription($data['description']);
-            $course->setPriceInCents($data['price']);
-            $course->setDurationMinutes($data['duration']);
-            $course->setCategory($category);
-            $course->setLevel($level);
-            $course->setTrainer($trainer);
-            $course->setIsPublished(true);
+            $trainer = $trainers[$categoryIndex];
 
-            $manager->persist($course);
+            foreach ($titles as $index => $title) {
+                $slug = $this->slugGenerator->generate($title);
+
+                if ($courseRepository->findOneBy(['slug' => $slug]) !== null) {
+                    continue;
+                }
+
+                $course = new Course();
+                $course->setTitle($title);
+                $course->setSlug($slug);
+                $course->setDescription(sprintf(
+                    'Cette formation intitulée « %s » appartient au domaine %s. '
+                    .'Elle propose une progression guidée, des exemples pratiques '
+                    .'et des exercices pour développer vos compétences.',
+                    $title,
+                    $category->getName(),
+                ));
+                $course->setPriceInCents(2990 + ($index * 1000));
+                $course->setDurationMinutes(180 + ($index * 90));
+                $course->setCategory($category);
+                $course->setLevel($levels[$index % count($levels)]);
+                $course->setTrainer($trainer);
+                $course->setIsPublished(true);
+
+                $manager->persist($course);
+            }
+
+            ++$categoryIndex;
         }
 
         $manager->flush();

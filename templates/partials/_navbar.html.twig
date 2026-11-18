@@ -1,0 +1,46 @@
+<header class="border-b border-base-300 bg-base-100">
+    <nav
+        aria-label="Navigation principale"
+        class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4"
+    >
+        <a href="{{ path('app_home') }}" class="text-2xl font-bold text-primary">
+            Zenit-mind
+        </a>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ path('app_home') }}" class="btn btn-ghost btn-sm">
+                Accueil
+            </a>
+
+            <a href="{{ path('app_course_index') }}" class="btn btn-ghost btn-sm">
+                Formations
+            </a>
+
+            {% if app.user %}
+                <details class="dropdown dropdown-end">
+                    <summary class="btn btn-outline btn-sm">
+                        {{ app.user.firstName }}
+                    </summary>
+
+                    <ul class="dropdown-content menu z-20 mt-3 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+                        <li class="px-3 py-2">
+                            <span class="break-all text-sm">
+                                {{ app.user.email }}
+                            </span>
+                        </li>
+
+                        <li>
+                            <a href="{{ logout_path() }}">
+                                Se déconnecter
+                            </a>
+                        </li>
+                    </ul>
+                </details>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-primary btn-sm">
+                    Se connecter
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+</header>

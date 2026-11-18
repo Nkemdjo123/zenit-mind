@@ -4,7 +4,24 @@
 {% block title %}{{ course.title }} | Zenit-mind{% endblock %}
 
 {% block body %}
+
+    {% set showComments = app.request.query.has('avis') %}
+    {% set showCommentForm = commentForm is not null
+    and commentForm.vars.submitted %}
+
     <main class="mx-auto max-w-5xl px-6 py-12">
+
+        {% for message in app.flashes('success') %}
+            <div role="status" class="alert alert-success mb-6">{{ message }}</div>
+        {% endfor %}
+
+        {% for message in app.flashes('warning') %}
+            <div role="alert" class="alert alert-warning mb-6">{{ message }}</div>
+        {% endfor %}
+        
+        {% for message in app.flashes('error') %}
+            <div role="alert" class="alert alert-error mb-6">{{ message }}</div>
+        {% endfor %}
         <a href="{{ path('app_course_index') }}" class="link">
             Retour aux formations
         </a>
@@ -23,7 +40,7 @@
                 name="course_tabs"
                 class="tab"
                 aria-label="Présentation"
-                checked
+                {% if not showComments and not showCommentForm %}checked{% endif %}
             >
 
             <div class="tab-content border-base-300 bg-base-100 p-6 md:p-10">
@@ -102,6 +119,142 @@
                     <p class="whitespace-pre-line">{{ course.trainer.biography }}</p>
                 {% endif %}
             </div>
+
+            <input
+                type="radio"
+                name="course_tabs"
+                class="tab"
+                aria-label="Commentaires"
+                {% if showComments and not showCommentForm %}checked{% endif %}
+            >
+
+            <div id="commentaires" class="tab-content border-base-300 bg-base-100 p-6 md:p-10">
+                <h2 class="text-2xl font-bold">Avis des apprenants</h2>
+
+                {% if averageRating is not null %}
+                    <p class="mb-6 mt-3">
+                        <strong>{{ averageRating|number_format(1, ',', ' ') }}/5</strong>
+                        sur {{ commentCount }} avis
+                    </p>
+                {% endif %}
+
+                <div class="mt-6 space-y-6">
+                    {% for comment in comments %}
+                        <article class="rounded-box border border-base-300 p-5">
+                            <header class="flex flex-wrap items-center justify-between gap-3">
+                                <h3 class="font-semibold">
+                                    {{ comment.author.firstName }}
+                                    {{ comment.author.lastName }}
+                                </h3>
+
+                                <time
+                                    datetime="{{ comment.createdAt|date('c') }}"
+                                    class="text-sm text-base-content/70"
+                                >
+                                    {{ comment.createdAt|date('d/m/Y') }}
+                                </time>
+                            </header>
+
+                            <p class="my-3">
+                                <span aria-hidden="true" class="text-lg text-warning">
+                                    {% for star in 1..5 %}
+                                        {{ star <= comment.rating ? '★' : '☆' }}
+                                    {% endfor %}
+                                </span>
+                                <span class="sr-only">
+                                    Note : {{ comment.rating }} sur 5
+                                </span>
+                            </p>
+
+                        {% if comment.smallDescription %}
+                            <h4 class="mb-2 font-semibold">
+                                {{ comment.smallDescription }}
+                            </h4>
+                        {% endif %}
+
+                        <p class="whitespace-pre-line">{{ comment.fullDescription }}</p>
+                        </article>
+                    {% else %}
+                        <p>Aucun commentaire pour le moment.</p>
+                    {% endfor %}
+                </div>
+
+                {% if commentPages > 1 %}
+                    <nav
+                        aria-label="Pagination des commentaires"
+                        class="mt-8 flex items-center justify-center gap-4"
+                    >
+                        {% if commentPage > 1 %}
+                            <a
+                                class="btn btn-outline btn-sm"
+                                href="{{ path('app_course_show', {
+                                    slug: course.slug,
+                                    avis: commentPage - 1
+                                }) }}#commentaires"
+                            >
+                                Précédent
+                            </a>
+                        {% endif %}
+
+                        <span>Page {{ commentPage }} sur {{ commentPages }}</span>
+
+                        {% if commentPage < commentPages %}
+                            <a
+                                class="btn btn-outline btn-sm"
+                                href="{{ path('app_course_show', {
+                                    slug: course.slug,
+                                    avis: commentPage + 1
+                                }) }}#commentaires"
+                            >
+                                Suivant
+                            </a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+            </div>
+
+            <input
+                type="radio"
+                name="course_tabs"
+                class="tab"
+                aria-label="Poster un commentaire"
+                {% if showCommentForm %}checked{% endif %}
+            >
+
+            <div class="tab-content border-base-300 bg-base-100 p-6 md:p-10">
+                <h2 class="mb-6 text-2xl font-bold">Donnez votre avis</h2>
+
+                {% if not app.user %}
+                    <p class="mb-4">Connectez-vous pour publier un commentaire.</p>
+
+                    <a href="{{ path('app_login') }}" class="btn btn-primary">
+                        Se connecter
+                    </a>
+                {% elseif existingComment %}
+                    <p>Vous avez déjà donné votre avis sur cette formation.</p>
+                {% elseif commentForm is not null %}
+                    {{ form_start(commentForm, {
+                        action: path('app_course_show', {slug: course.slug}),
+                        attr: {class: 'space-y-5'}
+                    }) }}
+
+                        {{ form_errors(commentForm) }}
+
+                        {{ form_row(commentForm.smallDescription) }}
+                        {{ form_row(commentForm.fullDescription) }}
+                        {{ form_row(commentForm.rating) }}
+
+                        <button type="submit" class="btn btn-primary">
+                            Publier mon avis
+                        </button>
+
+                    {{ form_end(commentForm) }}
+                {% else %}
+                    <p>Votre compte doit être actif et vérifié pour publier un avis.</p>
+                {% endif %}
+            </div>
+
+
         </div>
     </main>
 {% endblock %}
