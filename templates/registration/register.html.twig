@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un compte — Zenit Mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-lg px-4 py-12">
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h1 class="card-title text-3xl">Créer un compte apprenant</h1>
+
+                <p class="mb-4">
+                    Inscrivez-vous pour commencer votre parcours de formation.
+                </p>
+
+                {% for message in app.flashes('verify_email_error') %}
+                    <div class="alert alert-error" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+                {% if registrationForm.vars.submitted and not registrationForm.vars.valid %}
+                    <div class="alert alert-error" role="alert">
+                        Le formulaire contient des erreurs. Vérifiez les indications sous les champs.
+                    </div>
+                {% endif %}
+
+                {{ form_start(registrationForm, {
+                    attr: {class: 'space-y-5'}
+                }) }}
+                    {{ form_errors(registrationForm) }}
+
+                    {{ form_row(registrationForm.firstName) }}
+                    {{ form_row(registrationForm.lastName) }}
+                    {{ form_row(registrationForm.email) }}
+
+                    {{ form_errors(registrationForm.plainPassword) }}
+                    {{ form_row(registrationForm.plainPassword.first) }}
+                    {{ form_row(registrationForm.plainPassword.second) }}
+
+                    {{ form_row(registrationForm.agreeTerms) }}
+
+                    <button type="submit" class="btn btn-primary w-full">
+                        Créer mon compte
+                    </button>
+                {{ form_end(registrationForm) }}
+
+                <p class="mt-4 text-center">
+                    Vous avez déjà un compte ?
+                    <a href="{{ path('app_login') }}" class="link link-primary">
+                        Se connecter
+                    </a>
+                </p>
+            </div>
+        </div>
+    </main>
+{% endblock %}

@@ -3,6 +3,12 @@
 {% block title %}Connexion | Zenit-mind{% endblock %}
 
 {% block body %}
+
+    {% for message in app.flashes('success') %}
+        <div class="mx-auto my-4 max-w-lg alert alert-success" role="status">
+            {{ message }}
+        </div>
+    {% endfor %}
     <main class="flex min-h-screen items-center justify-center bg-base-200 px-6 py-12">
         <section class="card w-full max-w-md bg-base-100 shadow-xl">
             <div class="card-body">
