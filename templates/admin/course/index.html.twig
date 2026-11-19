@@ -1,0 +1,201 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des formations — Zenit Mind{% endblock %}
+
+{% block body %}
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold">Gestion des formations</h1>
+
+        <p class="mt-2 opacity-70">
+            {{ total }} formation{{ total > 1 ? 's' : '' }}
+            — publications et brouillons
+        </p>
+
+        <a
+            href="{{ path('app_admin_course_new') }}"
+            class="btn btn-primary mt-4"
+        >
+            Créer une formation
+        </a>
+    </header>
+
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+        <table class="table">
+            <caption class="sr-only">
+                Liste des formations et actions de gestion
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Formation</th>
+                    <th scope="col">Catégorie et niveau</th>
+                    <th scope="col">Formateur</th>
+                    <th scope="col">Prix</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for course in courses %}
+                    <tr>
+                        <th scope="row">
+                            <div class="flex min-w-56 items-center gap-3">
+                                <div class="w-20 shrink-0 overflow-hidden rounded-lg">
+                                    {% include 'partials/_course_image.html.twig' with {
+                                        course: course,
+                                        imageClass: 'h-16 w-20 object-cover'
+                                    } only %}
+                                </div>
+
+                                <div>
+                                    <p class="font-semibold">{{ course.title }}</p>
+
+                                    <p class="mt-1 text-xs font-normal opacity-70">
+                                        Créée le {{ course.createdAt|date('d/m/Y') }}
+                                    </p>
+                                </div>
+                            </div>
+                        </th>
+
+                        <td>
+                            <p>{{ course.category.name }}</p>
+                            <p class="text-sm opacity-70">{{ course.level.name }}</p>
+                        </td>
+
+                        <td>
+                            {{ course.trainer.firstName }}
+                            {{ course.trainer.lastName }}
+                        </td>
+
+                        <td class="whitespace-nowrap">
+                            {{ (course.priceInCents / 100)|number_format(2, ',', ' ') }} €
+                        </td>
+
+                        <td>
+                            {% if course.isPublished %}
+                                <span class="badge badge-success">Publiée</span>
+                            {% else %}
+                                <span class="badge badge-warning">Brouillon</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div
+                                class="flex flex-wrap gap-2"
+                                role="group"
+                                aria-label="Actions pour {{ course.title }}"
+                            >
+                                {% if course.isPublished %}
+                                    <a
+                                        href="{{ path('app_course_show', {
+                                            slug: course.slug
+                                        }) }}"
+                                        class="btn btn-ghost btn-xs"
+                                    >
+                                        Voir
+                                    </a>
+                                {% endif %}
+
+                                <a
+                                    href="{{ path('app_admin_course_edit', {id: course.id}) }}"
+                                    class="btn btn-primary btn-xs"
+                                >
+                                    Modifier
+                                </a>
+
+                                <a
+                                    href="{{ path('app_admin_course_image', {
+                                        id: course.id
+                                    }) }}"
+                                    class="btn btn-outline btn-xs"
+                                >
+                                    Image
+                                </a>
+
+                                <a
+                                    href="{{ path('app_admin_course_program', {
+                                        id: course.id
+                                    }) }}"
+                                    class="btn btn-outline btn-xs"
+                                >
+                                    Programme PDF
+                                </a>
+                                <form
+                                    method="post"
+                                    action="{{ path('app_admin_course_publication', {
+                                        id: course.id
+                                    }) }}"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="_token"
+                                        value="{{ csrf_token('course_publication_' ~ course.id) }}"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="publication"
+                                        value="{{ course.isPublished ? '0' : '1' }}"
+                                    >
+
+                                    <input type="hidden" name="page" value="{{ page }}">
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-xs {{ course.isPublished ? 'btn-warning' : 'btn-success' }}"
+                                    >
+                                        {{ course.isPublished ? 'Masquer' : 'Publier' }}
+                                        <span class="sr-only"> : {{ course.title }}</span>
+                                    </button>
+                                </form>
+
+                                <a
+                                    href="{{ path('app_admin_course_delete', {id: course.id}) }}"
+                                    class="btn btn-error btn-outline btn-xs"
+                                >
+                                    Supprimer
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="py-10 text-center">
+                            Aucune formation enregistrée.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pages > 1 %}
+        <nav
+            aria-label="Pagination des formations"
+            class="mt-8 flex flex-wrap items-center justify-center gap-4"
+        >
+            {% if page > 1 %}
+                <a
+                    href="{{ path('app_admin_course_index', {page: page - 1}) }}"
+                    class="btn btn-outline btn-sm"
+                >
+                    Précédent
+                </a>
+            {% endif %}
+
+            <span aria-current="page">
+                Page {{ page }} sur {{ pages }}
+            </span>
+
+            {% if page < pages %}
+                <a
+                    href="{{ path('app_admin_course_index', {page: page + 1}) }}"
+                    class="btn btn-outline btn-sm"
+                >
+                    Suivant
+                </a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

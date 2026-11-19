@@ -35,55 +35,56 @@ class CourseRepository extends ServiceEntityRepository
     }
 
     /**
- * @return Paginator<Course>
- */
-public function findPublishedPage(
-    int $page,
-    int $limit,
-    ?Category $category = null,
-): Paginator {
-    $queryBuilder = $this->createQueryBuilder('course')
-        ->addSelect('category', 'level')
-        ->join('course.category', 'category')
-        ->join('course.level', 'level')
-        ->andWhere('course.isPublished = :published')
-        ->setParameter('published', true)
-        ->orderBy('course.createdAt', 'DESC')
-        ->addOrderBy('course.id', 'DESC')
-        ->setFirstResult(($page - 1) * $limit)
-        ->setMaxResults($limit);
+     * @return Paginator<Course>
+     */
+    public function findPublishedPage(
+        int $page,
+        int $limit,
+        ?Category $category = null,
+    ): Paginator {
+        $queryBuilder = $this->createQueryBuilder('course')
+            ->addSelect('category', 'level')
+            ->join('course.category', 'category')
+            ->join('course.level', 'level')
+            ->andWhere('course.isPublished = :published')
+            ->setParameter('published', true)
+            ->orderBy('course.createdAt', 'DESC')
+            ->addOrderBy('course.id', 'DESC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit);
 
-    if ($category !== null) {
-        $queryBuilder
-            ->andWhere('course.category = :selectedCategory')
-            ->setParameter('selectedCategory', $category);
+        if ($category !== null) {
+            $queryBuilder
+                ->andWhere('course.category = :selectedCategory')
+                ->setParameter('selectedCategory', $category);
+        }
+
+        return new Paginator($queryBuilder->getQuery(), false);
     }
 
-    return new Paginator($queryBuilder->getQuery(), false);
-}
+    /**
+     * @return Paginator<Course>
+    */
+    public function findAdminPage(
+        int $page = 1,
+        int $limit = 10,
+    ): Paginator {
+        $page = max(1, $page);
+        $limit = max(1, $limit);
 
-//    /**
-//     * @return Course[] Returns an array of Course objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('c.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+        $query = $this->createQueryBuilder('course')
+            ->addSelect('category', 'level', 'trainer')
+            ->join('course.category', 'category')
+            ->join('course.level', 'level')
+            ->join('course.trainer', 'trainer')
+            ->orderBy('course.createdAt', 'DESC')
+            ->addOrderBy('course.id', 'DESC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit)
+            ->getQuery();
 
-//    public function findOneBySomeField($value): ?Course
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        return new Paginator($query, fetchJoinCollection: false);
+    }
+
+
 }

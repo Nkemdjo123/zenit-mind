@@ -16,6 +16,18 @@
             </li>
 
             <li>
+                <a
+                    href="{{ path('app_admin_course_index') }}"
+                    {% if app.request.attributes.get('_route') starts with 'app_admin_course_' %}
+                        class="menu-active"
+                        aria-current="page"
+                    {% endif %}
+                >
+                    Formations
+                </a>
+            </li>
+
+            <li>
                 <a href="{{ path('app_home') }}">
                     Retour au site
                 </a>

@@ -10,17 +10,17 @@
 
     <div class="card mt-6 max-w-2xl bg-base-100 shadow">
         <div class="card-body">
-            {% if course.imageName %}
-                <img
-                    src="{{ vich_uploader_asset(course, 'imageFile') }}"
-                    alt="Illustration de la formation : {{ course.title }}"
-                    class="mb-6 max-h-80 w-full rounded-lg object-contain"
-                >
-            {% else %}
-                <p class="mb-4">Cette formation ne possède pas encore d’image.</p>
-            {% endif %}
+            <div class="mb-6 overflow-hidden rounded-lg bg-base-200">
+                {% include 'partials/_course_image.html.twig' with {
+                    course: course,
+                    imageClass: 'max-h-80 w-full object-contain',
+                    imageLoading: 'eager'
+                } only %}
+            </div>
 
-            {{ form_start(imageForm, {attr: {class: 'space-y-5'}}) }}
+            {{ form_start(imageForm, {
+                attr: {class: 'space-y-5'}
+            }) }}
                 {{ form_errors(imageForm) }}
                 {{ form_row(imageForm.imageFile) }}
 
@@ -29,8 +29,11 @@
                 </button>
             {{ form_end(imageForm) }}
 
-            <a href="{{ path('app_admin_dashboard') }}" class="link mt-4">
-                Retour au tableau de bord
+            <a
+                href="{{ path('app_admin_course_index') }}"
+                class="link mt-4"
+            >
+                Retour aux formations
             </a>
         </div>
     </div>

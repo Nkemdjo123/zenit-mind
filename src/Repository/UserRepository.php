@@ -50,5 +50,22 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         ));
     }
 
+    /**
+     * @return User[]
+    */
+    public function findAvailableTrainers(): array
+    {
+        $users = $this->findBy(
+            ['isActive' => true, 'isVerified' => true],
+            ['lastName' => 'ASC', 'firstName' => 'ASC', 'id' => 'ASC'],
+        );
+
+        return array_values(array_filter(
+            $users,
+            static fn (User $user): bool =>
+                in_array('ROLE_TRAINER', $user->getRoles(), true),
+        ));
+    }
+
 
 }
