@@ -33,28 +33,22 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
-//    /**
-//     * @return User[] Returns an array of User objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('u')
-//            ->andWhere('u.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('u.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+    * @return User[]
+    */
+    public function findContactAdministrators(): array
+    {
+        $users = $this->findBy(
+            ['isActive' => true, 'isVerified' => true],
+            ['lastName' => 'ASC', 'firstName' => 'ASC', 'id' => 'ASC'],
+        );
 
-//    public function findOneBySomeField($value): ?User
-//    {
-//        return $this->createQueryBuilder('u')
-//            ->andWhere('u.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        return array_values(array_filter(
+            $users,
+            static fn (User $user): bool =>
+                in_array('ROLE_ADMIN', $user->getRoles(), true),
+        ));
+    }
+
+
 }

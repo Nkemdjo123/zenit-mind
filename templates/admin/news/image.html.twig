@@ -1,0 +1,46 @@
+{% extends 'admin/base.html.twig' %}
+
+{% form_theme imageForm '@VichUploader/Form/fields.html.twig' %}
+
+{% block title %}Image de l’actualité — Zenit Mind{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-3xl px-6 py-10">
+        <h1 class="text-3xl font-bold">Image de l’actualité</h1>
+        <p class="mb-8 mt-2">{{ article.name }}</p>
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success mb-6" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <div class="mb-8 overflow-hidden rounded-xl">
+            {% include 'partials/_news_image.html.twig' with {
+                article: article,
+                imageClass: 'max-h-80 w-full object-contain'
+            } only %}
+        </div>
+
+        <div class="card border border-base-300 bg-base-100">
+            <div class="card-body">
+                {{ form_start(imageForm, {
+                    attr: {class: 'space-y-6'}
+                }) }}
+                    {{ form_errors(imageForm) }}
+                    {{ form_row(imageForm.imageFile) }}
+
+                    <div class="flex flex-wrap gap-3">
+                        <button type="submit" class="btn btn-primary">
+                            Enregistrer l’image
+                        </button>
+
+                        <a href="{{ path('app_news') }}" class="btn btn-outline">
+                            Retour aux actualités
+                        </a>
+                    </div>
+                {{ form_end(imageForm) }}
+            </div>
+        </div>
+    </section>
+{% endblock %}

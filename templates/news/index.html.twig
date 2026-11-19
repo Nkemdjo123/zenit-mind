@@ -1,20 +1,97 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello NewsController!{% endblock %}
+{% block title %}Actualités — Zenit Mind{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+    <main class="mx-auto w-full max-w-5xl px-6 py-12">
+        <header class="mb-10">
+            <h1 class="text-4xl font-bold">Actualités</h1>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+            <p class="mt-4 text-lg opacity-80">
+                Retrouvez les nouveautés et les conseils de Zenit Mind.
+            </p>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/wamp64/www/Symfony/Zenit-mind/src/Controller/NewsController.php</code></li>
-        <li>Your template at <code>C:/wamp64/www/Symfony/Zenit-mind/templates/news/index.html.twig</code></li>
-    </ul>
-</div>
+            <p class="mt-2 text-sm opacity-70">
+                {{ total }} actualité{{ total > 1 ? 's' : '' }}
+            </p>
+        </header>
+
+        <section
+            aria-label="Liste des actualités"
+            class="grid auto-rows-fr gap-6 md:grid-cols-2 lg:grid-cols-3"
+        >
+            {% for article in news %}
+                <article class="card h-full overflow-hidden border border-base-300 bg-base-100 shadow-sm">
+                    <figure class="h-48 shrink-0">
+                        {% include 'partials/_news_image.html.twig' with {
+                            article: article,
+                            imageClass: 'h-48 w-full object-cover'
+                        } only %}
+                    </figure>
+
+                    <div class="card-body flex flex-col">
+                        <time
+                            datetime="{{ article.createdAt|date('Y-m-d') }}"
+                            class="text-sm opacity-70"
+                        >
+                            Publié le {{ article.createdAt|date('d/m/Y') }}
+                        </time>
+
+                        <h2 class="card-title line-clamp-2 min-h-14">
+                            {{ article.name }}
+                        </h2>
+
+                        <p class="line-clamp-3">
+                            {{ article.content }}
+                        </p>
+
+                        <div class="card-actions mt-auto pt-6">
+                            <a
+                                href="{{ path('app_news_show', {
+                                    slug: article.slug
+                                }) }}"
+                                class="btn btn-primary w-full"
+                            >
+                                Lire l’actualité
+                                <span class="sr-only"> : {{ article.name }}</span>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            {% else %}
+                <p class="col-span-full">
+                    Aucune actualité publiée pour le moment.
+                </p>
+            {% endfor %}
+        </section>
+
+        {% if pages > 1 %}
+            <nav
+                aria-label="Pagination des actualités"
+                class="mt-10 flex flex-wrap items-center justify-center gap-4"
+            >
+                {% if page > 1 %}
+                    <a
+                        href="{{ path('app_news', {page: page - 1}) }}"
+                        class="btn btn-outline btn-sm"
+                    >
+                        Précédent
+                    </a>
+                {% endif %}
+
+                <span aria-current="page">
+                    Page {{ page }} sur {{ pages }}
+                </span>
+
+                {% if page < pages %}
+                    <a
+                        href="{{ path('app_news', {page: page + 1}) }}"
+                        class="btn btn-outline btn-sm"
+                    >
+                        Suivant
+                    </a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </main>
 {% endblock %}

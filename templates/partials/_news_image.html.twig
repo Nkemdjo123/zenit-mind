@@ -1,0 +1,27 @@
+{% set imageUrl = null %}
+
+{% if article.imageName %}
+    {% set imageUrl = vich_uploader_asset(article, 'imageFile') %}
+{% else %}
+    {% set demoPath = demo_news_image(article) %}
+
+    {% if demoPath %}
+        {% set imageUrl = asset(demoPath) %}
+    {% endif %}
+{% endif %}
+
+{% if imageUrl %}
+    <img
+        src="{{ imageUrl }}"
+        alt="Illustration : {{ article.name }}"
+        class="{{ imageClass|default('h-48 w-full object-cover') }}"
+        loading="lazy"
+        decoding="async"
+    >
+{% else %}
+    <div class="flex h-48 w-full items-center justify-center bg-base-200">
+        <span class="text-base-content/70">
+            Zenit Mind — Actualités
+        </span>
+    </div>
+{% endif %}

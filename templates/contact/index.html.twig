@@ -1,20 +1,75 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello ContactController!{% endblock %}
+{% form_theme contactForm _self %}
+
+{% block title %}Contact — Zenit Mind{% endblock %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="mt-2 space-y-1 font-semibold text-error" role="alert">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+    <main class="mx-auto w-full max-w-3xl px-6 py-12">
+        <header class="mb-8">
+            <h1 class="text-4xl font-bold">Contactez-nous</h1>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+            <p class="mt-4 text-lg opacity-80">
+                Une question sur nos formations ?
+                Choisissez un administrateur et envoyez votre message.
+            </p>
+        </header>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/wamp64/www/Symfony/Zenit-mind/src/Controller/ContactController.php</code></li>
-        <li>Your template at <code>C:/wamp64/www/Symfony/Zenit-mind/templates/contact/index.html.twig</code></li>
-    </ul>
-</div>
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success mb-6" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% set hasRecipients = contactForm.recipient.vars.choices|length > 0 %}
+
+        {% if not hasRecipients %}
+            <div class="alert alert-warning mb-6" role="alert">
+                Aucun destinataire n’est disponible actuellement.
+                Veuillez revenir plus tard.
+            </div>
+        {% endif %}
+
+        <div class="card border border-base-300 bg-base-100 shadow-sm">
+            <div class="card-body">
+                {{ form_start(contactForm, {
+                    attr: {class: 'space-y-6'}
+                }) }}
+                    {{ form_errors(contactForm) }}
+
+                    <div class="grid gap-6 md:grid-cols-2">
+                        {{ form_row(contactForm.fullName) }}
+                        {{ form_row(contactForm.email) }}
+                    </div>
+
+                    {{ form_row(contactForm.recipient) }}
+                    {{ form_row(contactForm.subject) }}
+                    {{ form_row(contactForm.message) }}
+
+                    <p class="text-sm opacity-70">
+                        Les informations saisies servent à traiter votre demande.
+                        Ne communiquez pas votre mot de passe dans ce formulaire.
+                    </p>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        {% if not hasRecipients %}disabled{% endif %}
+                    >
+                        Envoyer mon message
+                    </button>
+                {{ form_end(contactForm) }}
+            </div>
+        </div>
+    </main>
 {% endblock %}

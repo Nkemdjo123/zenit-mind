@@ -95,5 +95,64 @@
                 {% endfor %}
             </div>
         </section>
+
+        <section
+            id="actualites"
+            class="mx-auto max-w-7xl px-6 pb-16"
+            aria-labelledby="latest-news-title"
+        >
+            <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+                <h2 id="latest-news-title" class="text-3xl font-bold">
+                    Nos dernières actualités
+                </h2>
+
+                <a href="{{ path('app_news') }}" class="btn btn-outline">
+                    Toutes les actualités
+                </a>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {% for article in latestNews %}
+                    <article class="card border border-base-300 bg-base-100 shadow-sm">
+                        <figure>
+                            {% include 'partials/_news_image.html.twig' with {
+                                article: article
+                            } only %}
+                        </figure>
+
+                        <div class="card-body">
+                            <time
+                                datetime="{{ article.createdAt|date('Y-m-d') }}"
+                                class="text-sm opacity-70"
+                            >
+                                {{ article.createdAt|date('d/m/Y') }}
+                            </time>
+
+                            <h3 class="card-title">{{ article.name }}</h3>
+
+                            <p>
+                                {{ article.content|length > 140
+                                    ? article.content|slice(0, 140) ~ '…'
+                                    : article.content }}
+                            </p>
+
+                            <div class="card-actions mt-4">
+                                <a
+                                    href="{{ path('app_news_show', {slug: article.slug}) }}"
+                                    class="btn btn-primary"
+                                >
+                                    Lire la suite
+                                    <span class="sr-only"> : {{ article.name }}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% else %}
+                    <p class="col-span-full">
+                        Aucune actualité publiée pour le moment.
+                    </p>
+                {% endfor %}
+            </div>
+        </section>
     </main>
 {% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ article.name }} — Zenit Mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto w-full max-w-4xl px-6 py-12">
+        <a href="{{ path('app_news') }}" class="btn btn-ghost mb-8">
+            Toutes les actualités
+        </a>
+
+        <article>
+            <header class="mb-8">
+                <span class="badge badge-primary badge-outline">
+                    Actualité
+                </span>
+
+                <h1 class="mt-4 text-3xl font-bold md:text-5xl">
+                    {{ article.name }}
+                </h1>
+
+                <p class="mt-4 text-sm opacity-70">
+                    Publié le
+                    <time datetime="{{ article.createdAt|date('Y-m-d') }}">
+                        {{ article.createdAt|date('d/m/Y') }}
+                    </time>
+                </p>
+            </header>
+
+            <div class="mb-10 overflow-hidden rounded-xl bg-base-200">
+                {% include 'partials/_news_image.html.twig' with {
+                    article: article,
+                    imageClass: 'max-h-96 w-full object-contain'
+                } only %}
+            </div>
+
+            <div class="whitespace-pre-line break-words text-lg leading-relaxed">{{ article.content }}</div>
+
+            {% if is_granted('ROLE_ADMIN') %}
+                <div class="mt-10 border-t border-base-300 pt-6">
+                    <a
+                        href="{{ path('app_admin_news_image', {
+                            id: article.id
+                        }) }}"
+                        class="btn btn-outline"
+                    >
+                        Modifier l’image
+                    </a>
+                </div>
+            {% endif %}
+        </article>
+    </main>
+{% endblock %}
