@@ -67,7 +67,7 @@ class RegistrationFormType extends AbstractType
                 ],
                 'first_options' => [
                     'label' => 'Mot de passe',
-                    'help' => 'Utilisez une phrase de passe d’au moins 15 caractères.',
+                    'help' => 'Utilisez une phrase de mot de passe d’au moins 10 caractères,avec au moins une majuscule, un chiffre et un caractère spécial.',
                 ],
                 'second_options' => [
                     'label' => 'Confirmer le mot de passe',
@@ -75,10 +75,20 @@ class RegistrationFormType extends AbstractType
                 'constraints' => [
                     new Assert\NotBlank(message: 'Saisissez un mot de passe.'),
                     new Assert\Length(
-                        min: 15,
-                        max: 64,
+                        min: 10,
                         minMessage: 'Utilisez au moins {{ limit }} caractères.',
-                        maxMessage: 'Utilisez au maximum {{ limit }} caractères.',
+                    ),
+                    new Assert\Regex(
+                        pattern: '/[A-Z]/',
+                        message: 'Ajoutez au moins une lettre majuscule (A à Z).'
+                    ),
+                    new Assert\Regex(
+                        pattern: '/[0-9]/',
+                        message: 'Ajoutez au moins un chiffre.'
+                    ),
+                    new Assert\Regex(
+                        pattern: '/[^\p{L}\p{N}\s]/u',
+                        message: 'Ajoutez au moins un caractère spécial, par exemple !, @, # ou %.'
                     ),
                 ],
             ])
