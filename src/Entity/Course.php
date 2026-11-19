@@ -75,6 +75,18 @@ class Course
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $programName = null;
 
+    #[Vich\UploadableField(
+        mapping: 'course_programs',
+        fileNameProperty: 'programName'
+    )]
+    #[Assert\File(
+        maxSize: '2M',
+        extensions: ['pdf'],
+        maxSizeMessage: 'Le programme ne doit pas dépasser {{ limit }} {{ suffix }}.',
+        extensionsMessage: 'Veuillez sélectionner un document PDF valide.'
+    )]
+    private ?File $programFile = null;
+
     #[ORM\Column]
     private ?bool $isPublished = false;
 
@@ -212,6 +224,22 @@ class Course
     public function setProgramName(?string $programName): static
     {
         $this->programName = $programName;
+
+        return $this;
+    }
+
+    public function getProgramFile(): ?File
+    {
+        return $this->programFile;
+    }
+
+    public function setProgramFile(?File $programFile = null): static
+    {
+        $this->programFile = $programFile;
+
+        if ($programFile !== null) {
+            $this->updatedAt = new \DateTimeImmutable();
+        }
 
         return $this;
     }

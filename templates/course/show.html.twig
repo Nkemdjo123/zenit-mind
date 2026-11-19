@@ -35,14 +35,6 @@
         </header>
 
 
-        <div class="mb-6 overflow-hidden rounded-xl">
-            {% include 'partials/_course_image.html.twig' with {
-                course: course,
-                imageClass: 'max-h-96 w-full object-contain',
-                imageLoading: 'eager'
-            } only %}
-        </div>
-
         <div class="tabs tabs-lift">
             <input
                 type="radio"
@@ -53,9 +45,31 @@
             >
 
             <div class="tab-content border-base-300 bg-base-100 p-6 md:p-10">
-                <h2 class="mb-6 text-2xl font-bold">
+                <div class="mb-8 grid items-start gap-6 md:grid-cols-2">
+                    <div class="overflow-hidden rounded-xl">
+                        {% include 'partials/_course_image.html.twig' with {
+                            course: course,
+                            imageClass: 'h-64 w-full object-cover',
+                            imageLoading: 'eager'
+                        } only %}
+                    </div>
+
+                    <div>
+                        <h2 class="mb-4 text-2xl font-bold">Présentation</h2>
+
+                        {% set description = course.description|default('') %}
+
+                        <p class="whitespace-pre-line leading-relaxed">
+                            {{ description|length > 250
+                                ? description|slice(0, 250) ~ '…'
+                                : description }}
+                        </p>
+                    </div>
+                </div>
+
+                <h3 class="mb-6 text-xl font-semibold">
                     Informations sur la formation
-                </h2>
+                </h3>
 
                 <dl class="grid gap-6 sm:grid-cols-2">
                     <div>
@@ -116,15 +130,38 @@
                 type="radio"
                 name="course_tabs"
                 class="tab"
-                aria-label="Description"
+                aria-label="Détail"
             >
 
             <div class="tab-content border-base-300 bg-base-100 p-6 md:p-10">
                 <h2 class="mb-4 text-2xl font-bold">
-                    À propos de cette formation
+                    Description complète
                 </h2>
 
                 <p class="whitespace-pre-line">{{ course.description }}</p>
+                {% if course.programName %}
+                    <a
+                        href="{{ vich_uploader_asset(course, 'programFile') }}"
+                        class="btn btn-primary mt-6"
+                        download
+                        data-turbo="false"
+                    >
+                        Télécharger le programme PDF
+                    </a>
+                {% endif %}
+
+                {% if is_granted('ROLE_ADMIN') %}
+                    <div class="mt-6">
+                        <a
+                            href="{{ path('app_admin_course_program', {
+                                id: course.id
+                            }) }}"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Gérer le programme PDF
+                        </a>
+                    </div>
+                {% endif %}
 
                 {% if course.trainer.biography %}
                     <h3 class="mb-3 mt-8 text-xl font-semibold">

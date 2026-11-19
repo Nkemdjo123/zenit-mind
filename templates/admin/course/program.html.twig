@@ -1,0 +1,59 @@
+{% extends 'admin/base.html.twig' %}
+
+{% form_theme programForm '@VichUploader/Form/fields.html.twig' %}
+
+{% block title %}Programme PDF | Zenit-mind{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-3xl px-6 py-10">
+        <h1 class="text-3xl font-bold">Programme PDF</h1>
+        <p class="mb-8 mt-2">{{ course.title }}</p>
+
+        {% for message in app.flashes('success') %}
+            <div role="status" class="alert alert-success mb-6">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <div class="card border border-base-300 bg-base-100">
+            <div class="card-body">
+                {% if course.programName %}
+                    <a
+                        href="{{ vich_uploader_asset(course, 'programFile') }}"
+                        class="link mb-6"
+                        download
+                        data-turbo="false"
+                    >
+                        Télécharger le programme actuel
+                    </a>
+                {% else %}
+                    <p class="mb-6">
+                        Aucun programme PDF pour cette formation.
+                    </p>
+                {% endif %}
+
+                {{ form_start(programForm, {
+                    attr: {class: 'space-y-6'}
+                }) }}
+                    {{ form_errors(programForm) }}
+                    {{ form_row(programForm.programFile) }}
+
+                    <div class="flex flex-wrap gap-3">
+                        <button type="submit" class="btn btn-primary">
+                            Enregistrer le programme
+                        </button>
+
+                        <a
+                            href="{{ path('app_course_show', {
+                                slug: course.slug
+                            }) }}"
+                            class="btn btn-outline"
+                        >
+                            Voir la formation
+                        </a>
+                    </div>
+                {{ form_end(programForm) }}
+            </div>
+        </div>
+    </section>
+{% endblock %}

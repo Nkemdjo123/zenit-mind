@@ -55,6 +55,10 @@
                             </span>
                         </li>
 
+                        <li>
+                            <a href="{{ path('app_profile') }}">Mon profil</a>
+                        </li>
+
                         {% if is_granted('ROLE_ADMIN') %}
                         <li>
                             <a href="{{ path('app_admin_dashboard') }}">

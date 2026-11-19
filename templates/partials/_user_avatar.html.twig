@@ -1,10 +1,26 @@
-{% set avatarPath = demo_user_avatar(user) %}
+{% set avatarUrl = null %}
+{% set isDemoAvatar = false %}
 
-{% if avatarPath %}
+{% if user.imageName %}
+    {% set avatarUrl = vich_uploader_asset(user, 'imageFile') %}
+{% else %}
+    {% set demoAvatar = demo_user_avatar(user) %}
+
+    {% if demoAvatar %}
+        {% set avatarUrl = asset(demoAvatar) %}
+        {% set isDemoAvatar = true %}
+    {% endif %}
+{% endif %}
+
+{% if avatarUrl %}
     <img
-        src="{{ asset(avatarPath) }}"
-        alt="Photo d’illustration d’un compte de démonstration"
-        title="Compte de démonstration — photo d’illustration"
+        src="{{ avatarUrl }}"
+        alt="{{ isDemoAvatar
+            ? 'Photo d’illustration d’un compte de démonstration'
+            : 'Photo de profil de ' ~ user.firstName }}"
+        {% if isDemoAvatar %}
+            title="Compte de démonstration — photo d’illustration"
+        {% endif %}
         class="{{ avatarClass|default('h-10 w-10 shrink-0 rounded-full object-cover') }}"
         width="40"
         height="40"

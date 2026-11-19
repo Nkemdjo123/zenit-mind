@@ -15,6 +15,7 @@ use App\Form\CommentType;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 
+
 final class CourseController extends AbstractController
 {
     #[Route('/formations', name: 'app_course_index', methods: ['GET'])]

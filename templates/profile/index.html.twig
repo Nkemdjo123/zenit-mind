@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil — Zenit Mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-3xl px-6 py-10">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success mb-6" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <h1 class="mb-6 text-3xl font-bold">Mon profil</h1>
+
+        <div class="card bg-base-100 shadow-lg">
+            <div class="card-body">
+                <div class="flex items-center gap-4">
+                    {% include 'partials/_user_avatar.html.twig' with {
+                        user: app.user,
+                        avatarClass: 'h-24 w-24 shrink-0 rounded-full object-cover'
+                    } only %}
+
+                    <div>
+                        <h2 class="text-xl font-semibold">
+                            {{ app.user.firstName }} {{ app.user.lastName }}
+                        </h2>
+                        <p class="break-all">{{ app.user.email }}</p>
+                    </div>
+                </div>
+
+                <p class="mt-4 text-sm opacity-70">
+                    Inscrit depuis le {{ app.user.createdAt|date('d/m/Y') }}
+                </p>
+
+                <h3 class="mt-4 font-semibold">Biographie</h3>
+                <p class="whitespace-pre-line">{{ app.user.biography ?: 'Aucune biographie renseignée.' }}</p>
+
+                <div class="card-actions mt-6">
+                    <a href="{{ path('app_profile_edit') }}" class="btn btn-primary">
+                        Modifier mon profil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}
