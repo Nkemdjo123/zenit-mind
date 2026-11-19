@@ -1,0 +1,25 @@
+{% set imageUrl = null %}
+
+{% if course.imageName %}
+    {% set imageUrl = vich_uploader_asset(course, 'imageFile') %}
+{% else %}
+    {% set demoImage = demo_course_image(course) %}
+
+    {% if demoImage %}
+        {% set imageUrl = asset(demoImage) %}
+    {% endif %}
+{% endif %}
+
+{% if imageUrl %}
+    <img
+        src="{{ imageUrl }}"
+        alt="Illustration de la formation : {{ course.title }}"
+        class="{{ imageClass|default('h-48 w-full object-cover') }}"
+        loading="{{ imageLoading|default('lazy') }}"
+        decoding="async"
+    >
+{% else %}
+    <div class="flex h-48 w-full items-center justify-center bg-base-200">
+        <span class="text-sm">Illustration à venir</span>
+    </div>
+{% endif %}

@@ -1,0 +1,25 @@
+<aside class="border-b border-base-300 bg-base-100 p-4 lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
+    <nav aria-label="Menu de gestion">
+        <ul class="menu w-full">
+            <li class="menu-title">Administration</li>
+
+            <li>
+                <a
+                    href="{{ path('app_admin_dashboard') }}"
+                    {% if app.request.attributes.get('_route') == 'app_admin_dashboard' %}
+                        class="menu-active"
+                        aria-current="page"
+                    {% endif %}
+                >
+                    Tableau de bord
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ path('app_home') }}">
+                    Retour au site
+                </a>
+            </li>
+        </ul>
+    </nav>
+</aside>

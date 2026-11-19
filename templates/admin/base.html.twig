@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <title>{% block title %}Administration — Zenit Mind{% endblock %}</title>
+
+        {% block stylesheets %}{% endblock %}
+
+        {% block javascripts %}
+            {% block importmap %}
+                {{ importmap('app') }}
+            {% endblock %}
+        {% endblock %}
+    </head>
+
+    <body data-theme="dark" class="flex min-h-screen flex-col bg-base-200 text-base-content">
+        {% include 'admin/partials/_navbar.html.twig' %}
+
+        <div class="flex flex-1 flex-col lg:flex-row">
+            {% include 'admin/partials/_sidebar.html.twig' %}
+
+            <main id="admin-content" class="min-w-0 flex-1 p-6 lg:p-10">
+                {% for message in app.flashes('success') %}
+                    <div class="alert alert-success mb-6" role="status">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+                {% for message in app.flashes('error') %}
+                    <div class="alert alert-error mb-6" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+                {% block body %}{% endblock %}
+            </main>
+        </div>
+
+        <footer class="border-t border-base-300 px-6 py-4 text-center text-sm">
+            © {{ 'now'|date('Y') }} Zenit Mind — Administration
+        </footer>
+    </body>
+</html>

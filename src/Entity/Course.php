@@ -9,6 +9,8 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\HttpFoundation\File\File;
+use Vich\UploaderBundle\Mapping\Attribute as Vich;
 
 #[ORM\Entity(repositoryClass: CourseRepository::class)]
 #[UniqueEntity(
@@ -16,6 +18,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     message: 'Ce slug est déjà utilisé par une autre formation.'
 )]
 
+#[Vich\Uploadable]
 class Course
 {
     #[ORM\Id]
@@ -54,6 +57,20 @@ class Course
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imageName = null;
+
+    #[Vich\UploadableField(
+        mapping: 'course_images',
+        fileNameProperty: 'imageName'
+    )]
+    #[Assert\Image(
+        maxSize: '2M',
+        mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+        maxWidth: 4096,
+        maxHeight: 4096,
+        maxSizeMessage: 'L’image ne doit pas dépasser {{ limit }} {{ suffix }}.',
+        mimeTypesMessage: 'Choisissez une image JPEG, PNG ou WebP.'
+    )]
+    private ?File $imageFile = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $programName = null;
@@ -167,6 +184,22 @@ class Course
     public function setImageName(?string $imageName): static
     {
         $this->imageName = $imageName;
+
+        return $this;
+    }
+
+    public function getImageFile(): ?File
+    {
+        return $this->imageFile;
+    }
+
+    public function setImageFile(?File $imageFile = null): static
+    {
+        $this->imageFile = $imageFile;
+
+        if ($imageFile !== null) {
+            $this->updatedAt = new \DateTimeImmutable();
+        }
 
         return $this;
     }

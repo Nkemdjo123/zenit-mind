@@ -1,33 +1,67 @@
+{% set currentRoute = app.request.attributes.get('_route') %}
+
 <header class="border-b border-base-300 bg-base-100">
     <nav
         aria-label="Navigation principale"
         class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4"
     >
         <a href="{{ path('app_home') }}" class="text-2xl font-bold text-primary">
-            Zenit-mind
+            Zenit Mind
         </a>
 
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ path('app_home') }}" class="btn btn-ghost btn-sm">
-                Accueil
-            </a>
+            {% set navigation = [
+                {route: 'app_home', label: 'Accueil', active: currentRoute == 'app_home'},
+                {route: 'app_course_index', label: 'Formations', active: currentRoute starts with 'app_course_'},
+                {route: 'app_news', label: 'Actualités', active: currentRoute == 'app_news'},
+                {route: 'app_contact', label: 'Contact', active: currentRoute == 'app_contact'}
+            ] %}
 
-            <a href="{{ path('app_course_index') }}" class="btn btn-ghost btn-sm">
-                Formations
-            </a>
+            {% for item in navigation %}
+                <a
+                    href="{{ path(item.route) }}"
+                    class="btn btn-sm {{ item.active ? 'btn-primary' : 'btn-ghost' }}"
+                    {% if item.active %}aria-current="page"{% endif %}
+                >
+                    {{ item.label }}
+                </a>
+            {% endfor %}
+        </div>
 
+        <div class="flex items-center gap-2">
             {% if app.user %}
                 <details class="dropdown dropdown-end">
-                    <summary class="btn btn-outline btn-sm">
-                        {{ app.user.firstName }}
+                    <summary class="btn btn-outline">
+                        <span
+                            aria-hidden="true"
+                            class="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-content"
+                        >
+                            {% include 'partials/_user_avatar.html.twig' with {
+                                user: app.user
+                            } only %}
+                        </span>
+
+                        <span>{{ app.user.firstName }}</span>
                     </summary>
 
-                    <ul class="dropdown-content menu z-20 mt-3 w-64 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
-                        <li class="px-3 py-2">
+                    <ul class="dropdown-content menu z-50 mt-3 w-72 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+                        <li class="menu-title">
+                            {{ app.user.firstName }} {{ app.user.lastName }}
+                        </li>
+
+                        <li>
                             <span class="break-all text-sm">
                                 {{ app.user.email }}
                             </span>
                         </li>
+
+                        {% if is_granted('ROLE_ADMIN') %}
+                        <li>
+                            <a href="{{ path('app_admin_dashboard') }}">
+                                Administration
+                            </a>
+                        </li>
+                    {% endif %}
 
                         <li>
                             <a href="{{ logout_path() }}">
@@ -37,6 +71,10 @@
                     </ul>
                 </details>
             {% else %}
+                <a href="{{ path('app_register') }}" class="btn btn-outline btn-sm">
+                    S’inscrire
+                </a>
+
                 <a href="{{ path('app_login') }}" class="btn btn-primary btn-sm">
                     Se connecter
                 </a>

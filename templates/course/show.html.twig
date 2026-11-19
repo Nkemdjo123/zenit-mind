@@ -34,6 +34,15 @@
             <h1 class="mt-4 text-4xl font-bold">{{ course.title }}</h1>
         </header>
 
+
+        <div class="mb-6 overflow-hidden rounded-xl">
+            {% include 'partials/_course_image.html.twig' with {
+                course: course,
+                imageClass: 'max-h-96 w-full object-contain',
+                imageLoading: 'eager'
+            } only %}
+        </div>
+
         <div class="tabs tabs-lift">
             <input
                 type="radio"
@@ -82,12 +91,18 @@
                         </dd>
                     </div>
 
-                    <div>
-                        <dt class="font-semibold">Formateur</dt>
-                        <dd>
-                            {{ course.trainer.firstName }}
-                            {{ course.trainer.lastName }}
-                        </dd>
+                    <div class="mt-6 flex items-center gap-3">
+                        {% include 'partials/_user_avatar.html.twig' with {
+                            user: course.trainer
+                        } only %}
+
+                        <div>
+                            <p class="text-sm opacity-70">Votre formateur</p>
+
+                            <p class="font-semibold">
+                                {{ course.trainer.firstName }} {{ course.trainer.lastName }}
+                            </p>
+                        </div>
                     </div>
 
                     <div>
@@ -141,19 +156,21 @@
                 <div class="mt-6 space-y-6">
                     {% for comment in comments %}
                         <article class="rounded-box border border-base-300 p-5">
-                            <header class="flex flex-wrap items-center justify-between gap-3">
-                                <h3 class="font-semibold">
-                                    {{ comment.author.firstName }}
-                                    {{ comment.author.lastName }}
-                                </h3>
+                            <div class="flex items-center gap-3">
+                                {% include 'partials/_user_avatar.html.twig' with {
+                                    user: comment.author
+                                } only %}
 
-                                <time
-                                    datetime="{{ comment.createdAt|date('c') }}"
-                                    class="text-sm text-base-content/70"
-                                >
-                                    {{ comment.createdAt|date('d/m/Y') }}
-                                </time>
-                            </header>
+                                <div>
+                                    <p class="font-semibold">
+                                        {{ comment.author.firstName }} {{ comment.author.lastName }}
+                                    </p>
+
+                                    <p class="text-sm opacity-70">
+                                        {{ comment.createdAt|date('d/m/Y à H:i') }}
+                                    </p>
+                                </div>
+                            </div>
 
                             <p class="my-3">
                                 <span aria-hidden="true" class="text-lg text-warning">

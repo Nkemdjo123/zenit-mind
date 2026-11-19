@@ -1,0 +1,20 @@
+{% set avatarPath = demo_user_avatar(user) %}
+
+{% if avatarPath %}
+    <img
+        src="{{ asset(avatarPath) }}"
+        alt="Photo d’illustration d’un compte de démonstration"
+        title="Compte de démonstration — photo d’illustration"
+        class="{{ avatarClass|default('h-10 w-10 shrink-0 rounded-full object-cover') }}"
+        width="40"
+        height="40"
+        decoding="async"
+    >
+{% else %}
+    <span
+        aria-hidden="true"
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content"
+    >
+        {{ user.firstName|slice(0, 1)|upper }}{{ user.lastName|slice(0, 1)|upper }}
+    </span>
+{% endif %}

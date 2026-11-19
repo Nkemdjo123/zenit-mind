@@ -1,0 +1,28 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Tableau de bord — Zenit Mind{% endblock %}
+
+{% block body %}
+    <h1 class="text-3xl font-bold">Tableau de bord</h1>
+
+    <p class="mt-3">
+        Bienvenue {{ app.user.firstName }}.
+    </p>
+
+    <section class="card mt-8 bg-base-100 shadow">
+        <div class="card-body">
+            <h2 class="card-title">Espace de gestion</h2>
+
+            <p>
+                Retrouvez ici la gestion des formations, des utilisateurs,
+                des commentaires, des actualités et des réservations.
+            </p>
+
+            <div class="card-actions mt-4">
+                <a href="{{ path('app_home') }}" class="btn btn-outline">
+                    Consulter le site public
+                </a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,21 @@
+<footer class="mt-auto border-t border-base-300 bg-base-200">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-8 md:flex-row">
+        <p>
+            © {{ 'now'|date('Y') }} Zenit Mind — Tous droits réservés
+        </p>
+
+        <nav aria-label="Navigation de pied de page" class="flex flex-wrap gap-4">
+            <a href="{{ path('app_course_index') }}" class="link link-hover">
+                Formations
+            </a>
+
+            <a href="{{ path('app_news') }}" class="link link-hover">
+                Actualités
+            </a>
+
+            <a href="{{ path('app_contact') }}" class="link link-hover">
+                Contact
+            </a>
+        </nav>
+    </div>
+</footer>
