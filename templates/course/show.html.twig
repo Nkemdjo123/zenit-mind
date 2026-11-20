@@ -5,6 +5,29 @@
 
 {% block body %}
 
+    {% if existingComment and not existingComment.isVisible %}
+        <div class="mx-auto max-w-7xl px-6 pt-6">
+            <div class="alert alert-warning" role="status">
+                <div>
+                    <p>Votre avis est actuellement masqué.</p>
+                    <p>
+                        Vous pouvez le reformuler. Sa publication nécessite
+                        une validation par l’administration.
+                    </p>
+                </div>
+
+                <a
+                    href="{{ path('app_comment_rewrite', {
+                        id: existingComment.id
+                    }) }}"
+                    class="btn btn-outline btn-sm"
+                >
+                    Reformuler mon avis
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
     {% set showComments = app.request.query.has('avis') %}
     {% set showCommentForm = commentForm is not null
     and commentForm.vars.submitted %}

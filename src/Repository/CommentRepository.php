@@ -61,29 +61,46 @@ class CommentRepository extends ServiceEntityRepository
 
         return $average === null ? null : (float) $average;
     }
+    /**
+     * @return WindowPage<Comment>
+    */
+    public function findAdminPage(
+        int $page,
+        int $limit,
+        string $search = '',
+        string $visibility = '',
+    ): WindowPage {
+        $page = max(1, $page);
+        $limit = max(1, min(100, $limit));
 
-//    /**
-//     * @return Comment[] Returns an array of Comment objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('c.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+        $queryBuilder = $this->createQueryBuilder('comment')
+            ->addSelect('author', 'course')
+            ->join('comment.author', 'author')
+            ->join('comment.course', 'course')
+            ->orderBy('comment.createdAt', 'DESC')
+            ->addOrderBy('comment.id', 'DESC');
 
-//    public function findOneBySomeField($value): ?Comment
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
-}
+        if ($search !== '') {
+            $queryBuilder
+                ->andWhere(
+                    'comment.smallDescription LIKE :search
+                    OR comment.fullDescription LIKE :search
+                    OR course.title LIKE :search
+                    OR author.firstName LIKE :search
+                    OR author.lastName LIKE :search'
+                )
+                ->setParameter('search', '%'.$search.'%');
+        }
+
+        if (in_array($visibility, ['visible', 'hidden'], true)) {
+            $queryBuilder
+                ->andWhere('comment.isVisible = :visible')
+                ->setParameter('visible', $visibility === 'visible');
+        }
+
+        return (new OffsetPaginator(fetchJoinCollection: false))->paginate(
+            $queryBuilder->getQuery(),
+            Window::fromPageNumberAndSize($page, $limit)
+        );
+    }
+    }

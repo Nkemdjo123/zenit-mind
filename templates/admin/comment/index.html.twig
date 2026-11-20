@@ -1,0 +1,214 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Modération des commentaires — Zenit Mind{% endblock %}
+
+{% block body %}
+    <h1 class="text-3xl font-bold">Modération des commentaires</h1>
+
+    <p class="mt-2 mb-6 opacity-70">
+        {{ total }} commentaire(s) correspondant aux critères.
+    </p>
+
+    <form
+        method="get"
+        action="{{ path('app_admin_comment_index') }}"
+        class="mb-6 flex flex-wrap items-end gap-4"
+        role="search"
+    >
+        <div class="w-full sm:w-80">
+            <label for="comment-search" class="mb-2 block font-medium">
+                Rechercher
+            </label>
+
+            <input
+                type="search"
+                id="comment-search"
+                name="q"
+                value="{{ search }}"
+                maxlength="180"
+                placeholder="Avis, formation ou auteur"
+                class="input input-bordered w-full"
+            >
+        </div>
+
+        <div>
+            <label for="comment-visibility" class="mb-2 block font-medium">
+                Visibilité
+            </label>
+
+            <select
+                id="comment-visibility"
+                name="visibility"
+                class="select select-bordered"
+            >
+                <option value="" {{ visibility == '' ? 'selected' : '' }}>
+                    Tous les commentaires
+                </option>
+                <option value="visible" {{ visibility == 'visible' ? 'selected' : '' }}>
+                    Visibles
+                </option>
+                <option value="hidden" {{ visibility == 'hidden' ? 'selected' : '' }}>
+                    Masqués
+                </option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Rechercher
+        </button>
+
+        <a href="{{ path('app_admin_comment_index') }}" class="btn btn-ghost">
+            Réinitialiser
+        </a>
+    </form>
+
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+        <table class="table">
+            <caption class="sr-only">
+                Commentaires et actions de modération
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Auteur</th>
+                    <th scope="col">Formation</th>
+                    <th scope="col">Avis</th>
+                    <th scope="col">Note</th>
+                    <th scope="col">Visibilité</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for comment in comments %}
+                    <tr>
+                        <td>
+                            <div class="flex items-center gap-3">
+                                {% include 'partials/_user_avatar.html.twig' with {
+                                    user: comment.author,
+                                    avatarClass: 'h-10 w-10 shrink-0 rounded-full object-cover'
+                                } only %}
+
+                                <div>
+                                    <p class="font-semibold">
+                                        {{ comment.author.firstName }}
+                                        {{ comment.author.lastName }}
+                                    </p>
+                                    <p class="text-sm opacity-70">
+                                        {{ comment.createdAt|date('d/m/Y H:i') }}
+                                    </p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="min-w-48">
+                            {{ comment.course.title }}
+                        </td>
+
+                        <td class="min-w-64 max-w-xl">
+                            <p class="break-words font-semibold">
+                                {{ comment.smallDescription }}
+                            </p>
+
+                            <details class="mt-2">
+                                <summary class="cursor-pointer text-primary">
+                                    Lire le commentaire complet
+                                </summary>
+
+                                <p class="mt-3 whitespace-pre-line break-words">{{ comment.fullDescription }}</p>
+                            </details>
+                        </td>
+
+                        <td class="whitespace-nowrap">
+                            {{ comment.rating }} / 5
+                        </td>
+
+                        <td>
+                            {% if comment.isVisible %}
+                                <span class="badge badge-success">Visible</span>
+                            {% else %}
+                                <span class="badge badge-warning">Masqué</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <form
+                                method="post"
+                                action="{{ path('app_admin_comment_visibility', {
+                                    id: comment.id
+                                }) }}"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="_token"
+                                    value="{{ csrf_token('comment_visibility_' ~ comment.id) }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="visible"
+                                    value="{{ comment.isVisible ? '0' : '1' }}"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline btn-sm {{ comment.isVisible ? 'btn-warning' : 'btn-success' }}"
+                                >
+                                    {{ comment.isVisible ? 'Masquer' : 'Afficher' }}
+                                    <span class="sr-only">
+                                        le commentaire numéro {{ comment.id }}
+                                    </span>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="py-8 text-center">
+                            Aucun commentaire ne correspond à votre recherche.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pages > 1 %}
+        <nav
+            aria-label="Pagination des commentaires"
+            class="mt-6 flex flex-wrap items-center justify-between gap-4"
+        >
+            <p>Page {{ page }} sur {{ pages }}</p>
+
+            <div class="flex gap-2">
+                {% if page > 1 %}
+                    <a
+                        href="{{ path('app_admin_comment_index', {
+                            page: page - 1,
+                            q: search,
+                            visibility: visibility
+                        }) }}"
+                        class="btn btn-outline btn-sm"
+                        rel="prev"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+
+                {% if page < pages %}
+                    <a
+                        href="{{ path('app_admin_comment_index', {
+                            page: page + 1,
+                            q: search,
+                            visibility: visibility
+                        }) }}"
+                        class="btn btn-outline btn-sm"
+                        rel="next"
+                    >
+                        Suivante
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    {% endif %}
+{% endblock %}

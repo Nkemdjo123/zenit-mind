@@ -64,6 +64,18 @@
             </li>
 
             <li>
+                <a
+                    href="{{ path('app_admin_comment_index') }}"
+                    {% if app.request.attributes.get('_route') starts with 'app_admin_comment_' %}
+                        class="menu-active"
+                        aria-current="page"
+                    {% endif %}
+                >
+                    Commentaires
+                </a>
+            </li>
+
+            <li>
                 <a href="{{ path('app_home') }}">
                     Retour au site
                 </a>

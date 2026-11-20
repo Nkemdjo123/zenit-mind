@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% form_theme commentForm _self %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="mt-2 space-y-1 font-medium text-red-600" role="alert">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block title %}Reformuler mon avis — Zenit Mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-3xl px-6 py-10">
+        <h1 class="text-3xl font-bold">Reformuler mon avis</h1>
+
+        <p class="mt-2 font-semibold">{{ course.title }}</p>
+
+        <div class="alert alert-info my-6" role="status">
+            Votre avis restera masqué après sa modification.
+            Un administrateur pourra le réafficher après vérification.
+        </div>
+
+        <div class="card bg-base-100 shadow">
+            <div class="card-body">
+                {{ form_start(commentForm, {
+                    attr: {class: 'space-y-5'}
+                }) }}
+                    {{ form_errors(commentForm) }}
+
+                    {{ form_row(commentForm.smallDescription) }}
+                    {{ form_row(commentForm.fullDescription) }}
+                    {{ form_row(commentForm.rating) }}
+
+                    <div class="flex flex-wrap gap-3">
+                        <button type="submit" class="btn btn-primary">
+                            Enregistrer mon avis reformulé
+                        </button>
+
+                        <a
+                            href="{{ path('app_course_show', {
+                                slug: course.slug
+                            }) }}"
+                            class="btn btn-ghost"
+                        >
+                            Annuler
+                        </a>
+                    </div>
+                {{ form_end(commentForm) }}
+            </div>
+        </div>
+    </main>
+{% endblock %}
