@@ -1,0 +1,53 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Supprimer une catégorie — Zenit Mind{% endblock %}
+
+{% block body %}
+    <h1 class="text-3xl font-bold">Supprimer une catégorie</h1>
+
+    <div class="card mt-6 max-w-2xl bg-base-100 shadow">
+        <div class="card-body">
+            <h2 class="card-title">{{ category.name }}</h2>
+
+            {% if hasCourses %}
+                <div class="alert alert-warning my-4" role="alert">
+                    Cette catégorie contient des formations.
+                    Déplacez-les vers une autre catégorie avant de la supprimer.
+                </div>
+            {% else %}
+                <p class="my-4">
+                    Voulez-vous supprimer définitivement cette catégorie ?
+                    Cette action est irréversible.
+                </p>
+            {% endif %}
+
+            <div class="card-actions mt-4">
+                {% if not hasCourses %}
+                    <form
+                        method="post"
+                        action="{{ path('app_admin_category_delete', {
+                            id: category.id
+                        }) }}"
+                    >
+                        <input
+                            type="hidden"
+                            name="_token"
+                            value="{{ csrf_token('category_delete_' ~ category.id) }}"
+                        >
+
+                        <button type="submit" class="btn btn-error">
+                            Confirmer la suppression
+                        </button>
+                    </form>
+                {% endif %}
+
+                <a
+                    href="{{ path('app_admin_category_index') }}"
+                    class="btn btn-ghost"
+                >
+                    Retour aux catégories
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des niveaux — Zenit Mind{% endblock %}
+
+{% block body %}
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold">Gestion des niveaux</h1>
+
+        <p class="mt-2 opacity-70">
+            {{ levels|length }} niveau(x) enregistré(s).
+        </p>
+
+        <a
+            href="{{ path('app_admin_level_new') }}"
+            class="btn btn-primary mt-4"
+        >
+            Ajouter un niveau
+        </a>
+    </div>
+
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+        <table class="table">
+            <caption class="sr-only">
+                Niveaux, prérequis et nombre de formations associées
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Niveau</th>
+                    <th scope="col">Prérequis</th>
+                    <th scope="col">Formations</th>
+                    <th scope="col">Utilisation</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for level in levels %}
+                    <tr>
+                        <td class="font-semibold">
+                            {{ level.name }}
+                        </td>
+
+                        <td class="min-w-64 max-w-xl">
+                            <p class="whitespace-pre-line break-words">{{ level.prerequisite }}</p>
+                        </td>
+
+                        <td>
+                            {{ level.courseCount }}
+                        </td>
+
+                        <td>
+                            {% if level.courseCount > 0 %}
+                                <span class="badge badge-info">
+                                    Utilisé
+                                </span>
+                            {% else %}
+                                <span class="badge badge-ghost">
+                                    Non utilisé
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                             <div class="flex flex-wrap gap-2">
+                                <a
+                                    href="{{ path('app_admin_level_edit', {id: level.id}) }}"
+                                    class="btn btn-primary btn-xs"
+                                >
+                                    Modifier
+                                </a>
+
+                                <a
+                                    href="{{ path('app_admin_level_delete', {id: level.id}) }}"
+                                    class="btn btn-error btn-outline btn-sm"
+                                >
+                                    Supprimer
+                                </a>
+                            </div>
+                        </td>
+
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="py-8 text-center">
+                            Aucun niveau enregistré.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

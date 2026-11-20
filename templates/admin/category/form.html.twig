@@ -1,0 +1,50 @@
+{% extends 'admin/base.html.twig' %}
+
+{% form_theme categoryForm _self %}
+
+{% block title %}
+    {{ isNew ? 'Créer une catégorie' : 'Modifier une catégorie' }}
+    — Zenit Mind
+{% endblock %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="mt-2 space-y-1 font-semibold text-error" role="alert">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-2xl">
+        <h1 class="mb-8 text-3xl font-bold">
+            {{ isNew ? 'Créer une catégorie' : 'Modifier une catégorie' }}
+        </h1>
+
+        <div class="card border border-base-300 bg-base-100">
+            <div class="card-body">
+                {{ form_start(categoryForm, {
+                    attr: {class: 'space-y-6'}
+                }) }}
+                    {{ form_errors(categoryForm) }}
+                    {{ form_row(categoryForm.name) }}
+
+                    <div class="flex flex-wrap gap-3">
+                        <button type="submit" class="btn btn-primary">
+                            {{ isNew ? 'Créer la catégorie' : 'Enregistrer' }}
+                        </button>
+
+                        <a
+                            href="{{ path('app_admin_category_index') }}"
+                            class="btn btn-outline"
+                        >
+                            Annuler
+                        </a>
+                    </div>
+                {{ form_end(categoryForm) }}
+            </div>
+        </div>
+    </section>
+{% endblock %}

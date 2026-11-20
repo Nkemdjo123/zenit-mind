@@ -28,6 +28,30 @@
             </li>
 
             <li>
+                <a
+                    href="{{ path('app_admin_category_index') }}"
+                    {% if app.request.attributes.get('_route') starts with 'app_admin_category_' %}
+                        class="menu-active"
+                        aria-current="page"
+                    {% endif %}
+                >
+                    Catégories
+                </a>
+            </li>
+
+            <li>
+                <a
+                    href="{{ path('app_admin_level_index') }}"
+                    {% if app.request.attributes.get('_route') starts with 'app_admin_level_' %}
+                        class="menu-active"
+                        aria-current="page"
+                    {% endif %}
+                >
+                    Niveaux
+                </a>
+            </li>
+
+            <li>
                 <a href="{{ path('app_home') }}">
                     Retour au site
                 </a>

@@ -1,0 +1,87 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des catégories — Zenit Mind{% endblock %}
+
+{% block body %}
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold">Gestion des catégories</h1>
+
+        <p class="mt-2 opacity-70">
+            {{ categories|length }}
+            catégorie{{ categories|length > 1 ? 's' : '' }}
+        </p>
+
+        <a
+            href="{{ path('app_admin_category_new') }}"
+            class="btn btn-primary mt-4"
+        >
+            Créer une catégorie
+        </a>
+    </header>
+
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+        <table class="table">
+            <caption class="sr-only">
+                Catégories et nombre de formations associées
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Slug</th>
+                    <th scope="col">Formations</th>
+                    <th scope="col">Utilisation</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for category in categories %}
+                    <tr>
+                        <th scope="row">{{ category.name }}</th>
+
+                        <td>
+                            <code class="text-sm">{{ category.slug }}</code>
+                        </td>
+
+                        <td>{{ category.courseCount }}</td>
+
+                        <td>
+                            {% if category.courseCount > 0 %}
+                                <span class="badge badge-info">
+                                    Utilisée
+                                </span>
+                            {% else %}
+                                <span class="badge badge-ghost">
+                                    Aucune formation
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ path('app_admin_category_edit', {id: category.id}) }}"
+                                class="btn btn-primary btn-xs"
+                            >
+                                Modifier
+                            </a>
+
+                            <a
+                                href="{{ path('app_admin_category_delete', {id: category.id}) }}"
+                                class="btn btn-error btn-outline btn-sm"
+                            >
+                                Supprimer
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="py-10 text-center">
+                            Aucune catégorie enregistrée.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

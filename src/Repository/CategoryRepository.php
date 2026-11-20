@@ -16,28 +16,30 @@ class CategoryRepository extends ServiceEntityRepository
         parent::__construct($registry, Category::class);
     }
 
-//    /**
-//     * @return Category[] Returns an array of Category objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('c.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * @return array<int, array{
+     *     id: int,
+     *     name: string,
+     *     slug: string,
+     *     courseCount: int|string
+     * }>
+     */
+    public function findAdminRows(): array
+    {
+        return $this->createQueryBuilder('category')
+            ->select(
+                'category.id AS id',
+                'category.name AS name',
+                'category.slug AS slug',
+                'COUNT(course.id) AS courseCount'
+            )
+            ->leftJoin('category.courses', 'course')
+            ->groupBy('category.id')
+            ->addGroupBy('category.name')
+            ->addGroupBy('category.slug')
+            ->orderBy('category.name', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+    }
 
-//    public function findOneBySomeField($value): ?Category
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
 }

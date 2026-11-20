@@ -16,6 +16,32 @@ class LevelRepository extends ServiceEntityRepository
         parent::__construct($registry, Level::class);
     }
 
+    /**
+     * @return array<array{
+     *     id: int,
+     *     name: string,
+     *     prerequisite: string,
+     *     courseCount: int|string
+     * }>
+     */
+    public function findAdminRows(): array
+    {
+        return $this->createQueryBuilder('level')
+            ->select(
+                'level.id AS id',
+                'level.name AS name',
+                'level.prerequisite AS prerequisite',
+                'COUNT(course.id) AS courseCount'
+            )
+            ->leftJoin('level.courses', 'course')
+            ->groupBy('level.id')
+            ->addGroupBy('level.name')
+            ->addGroupBy('level.prerequisite')
+            ->orderBy('level.name', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
 //    /**
 //     * @return Level[] Returns an array of Level objects
 //     */
