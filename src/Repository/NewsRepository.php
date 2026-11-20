@@ -4,7 +4,9 @@ namespace App\Repository;
 
 use App\Entity\News;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\Tools\Pagination\Paginator;
+use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
+use Doctrine\ORM\Tools\Pagination\Window;
+use Doctrine\ORM\Tools\Pagination\WindowPage;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -18,12 +20,12 @@ class NewsRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return Paginator<News>
-     */
+     * @return WindowPage<News>
+    */
     public function findPublishedPage(
         int $page = 1,
         int $limit = 6,
-    ): Paginator {
+    ): WindowPage {
         $page = max(1, $page);
         $limit = max(1, $limit);
 
@@ -32,16 +34,17 @@ class NewsRepository extends ServiceEntityRepository
             ->setParameter('published', true)
             ->orderBy('n.createdAt', 'DESC')
             ->addOrderBy('n.id', 'DESC')
-            ->setFirstResult(($page - 1) * $limit)
-            ->setMaxResults($limit)
             ->getQuery();
 
-        return new Paginator($query, fetchJoinCollection: false);
+        return (new OffsetPaginator(fetchJoinCollection: false))->paginate(
+            $query,
+            Window::fromPageNumberAndSize($page, $limit)
+        );
     }
 
     /**
      * @return News[]
-     */
+    */
     public function findLatestPublished(int $limit = 4): array
     {
         return $this->findBy(

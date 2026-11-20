@@ -1,0 +1,62 @@
+{% extends 'admin/base.html.twig' %}
+
+{% form_theme userForm _self %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="mt-2 space-y-1 font-medium text-red-600" role="alert">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block title %}Ajouter un utilisateur — Zenit Mind{% endblock %}
+
+{% block body %}
+    <h1 class="text-3xl font-bold">Ajouter un utilisateur</h1>
+
+    <p class="mt-2 opacity-70">
+        Le nouvel utilisateur devra confirmer son adresse e-mail
+        avant de pouvoir se connecter.
+    </p>
+
+    <div class="card mt-6 max-w-3xl bg-base-100 shadow">
+        <div class="card-body">
+            {{ form_start(userForm, {
+                attr: {class: 'space-y-5'}
+            }) }}
+                {{ form_errors(userForm) }}
+
+                <div class="grid gap-5 md:grid-cols-2">
+                    {{ form_row(userForm.firstName) }}
+                    {{ form_row(userForm.lastName) }}
+                </div>
+
+                {{ form_row(userForm.email) }}
+                {{ form_row(userForm.role) }}
+
+                <div class="space-y-5">
+                    {{ form_errors(userForm.plainPassword) }}
+
+                    {{ form_row(userForm.plainPassword.first) }}
+                    {{ form_row(userForm.plainPassword.second) }}
+                </div>
+
+                <div class="flex flex-wrap gap-3 pt-4">
+                    <button type="submit" class="btn btn-primary">
+                        Créer le compte
+                    </button>
+
+                    <a
+                        href="{{ path('app_admin_user_index') }}"
+                        class="btn btn-ghost"
+                    >
+                        Annuler
+                    </a>
+                </div>
+            {{ form_end(userForm) }}
+        </div>
+    </div>
+{% endblock %}

@@ -8,6 +8,10 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
+use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
+use Doctrine\ORM\Tools\Pagination\Window;
+use Doctrine\ORM\Tools\Pagination\WindowPage;
+
 
 /**
  * @extends ServiceEntityRepository<User>
@@ -67,5 +71,43 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         ));
     }
 
+    /**
+     * @return WindowPage<User>
+     */
+    public function findAdminPage(
+        int $page,
+        int $limit,
+        string $search = '',
+        string $status = '',
+    ): WindowPage {
+        $page = max(1, $page);
+        $limit = max(1, min(100, $limit));
 
+        $queryBuilder = $this->createQueryBuilder('account')
+            ->orderBy('account.createdAt', 'DESC')
+            ->addOrderBy('account.id', 'DESC');
+
+        if ($search !== '') {
+            $queryBuilder
+                ->andWhere(
+                    'account.firstName LIKE :search
+                    OR account.lastName LIKE :search
+                    OR account.email LIKE :search'
+                )
+                ->setParameter('search', '%'.$search.'%');
+        }
+
+        if ($status === 'active' || $status === 'inactive') {
+            $queryBuilder
+                ->andWhere('account.isActive = :active')
+                ->setParameter('active', $status === 'active');
+        }
+
+        $paginator = new OffsetPaginator(fetchJoinCollection: false);
+
+        return $paginator->paginate(
+            $queryBuilder->getQuery(),
+            Window::fromPageNumberAndSize($page, $limit)
+        );
+    }
 }

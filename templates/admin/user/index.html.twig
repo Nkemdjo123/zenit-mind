@@ -1,0 +1,254 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des utilisateurs — Zenit Mind{% endblock %}
+
+{% block body %}
+    <h1 class="text-3xl font-bold">Gestion des utilisateurs</h1>
+
+    <p class="mt-2 mb-6 opacity-70">
+        {{ total }} compte(s) correspondant aux critères.
+    </p>
+    <a
+        href="{{ path('app_admin_user_new') }}"
+        class="btn btn-primary mb-6"
+    >
+        Ajouter un utilisateur
+    </a>
+
+    <form
+        method="get"
+        action="{{ path('app_admin_user_index') }}"
+        class="mb-6 flex flex-wrap items-end gap-4"
+        role="search"
+    >
+        <div class="w-full sm:w-80">
+            <label for="user-search" class="mb-2 block font-medium">
+                Rechercher un utilisateur
+            </label>
+
+            <input
+                type="search"
+                id="user-search"
+                name="q"
+                value="{{ search }}"
+                maxlength="180"
+                placeholder="Prénom, nom ou adresse e-mail"
+                class="input input-bordered w-full"
+            >
+        </div>
+
+        <div>
+            <label for="user-status" class="mb-2 block font-medium">
+                Statut du compte
+            </label>
+
+            <select
+                id="user-status"
+                name="status"
+                class="select select-bordered"
+            >
+                <option value="" {{ status == '' ? 'selected' : '' }}>
+                    Tous les comptes
+                </option>
+
+                <option value="active" {{ status == 'active' ? 'selected' : '' }}>
+                    Actifs
+                </option>
+
+                <option value="inactive" {{ status == 'inactive' ? 'selected' : '' }}>
+                    Désactivés
+                </option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Rechercher
+        </button>
+
+        <a href="{{ path('app_admin_user_index') }}" class="btn btn-ghost">
+            Réinitialiser
+        </a>
+    </form>
+
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+        <table class="table">
+            <caption class="sr-only">
+                Comptes utilisateurs, rôles et statuts
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Utilisateur</th>
+                    <th scope="col">E-mail</th>
+                    <th scope="col">Rôle</th>
+                    <th scope="col">Compte</th>
+                    <th scope="col">E-mail confirmé</th>
+                    <th scope="col">Inscription</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>
+                            <div class="flex items-center gap-3">
+                                {% include 'partials/_user_avatar.html.twig' with {
+                                    user: user,
+                                    avatarClass: 'h-12 w-12 shrink-0 rounded-full object-cover'
+                                } only %}
+
+                                <div>
+                                    <p class="font-semibold">
+                                        {{ user.firstName }} {{ user.lastName }}
+                                    </p>
+
+                                    {% if user.id == app.user.id %}
+                                        <span class="badge badge-outline badge-sm">
+                                            Vous
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="break-all">{{ user.email }}</td>
+
+                        <td>
+                            <div class="flex flex-wrap gap-1">
+                                {% if 'ROLE_ADMIN' in user.roles %}
+                                    <span class="badge badge-primary">
+                                        Administrateur
+                                    </span>
+                                {% endif %}
+
+                                {% if 'ROLE_TRAINER' in user.roles %}
+                                    <span class="badge badge-secondary">
+                                        Formateur
+                                    </span>
+                                {% endif %}
+
+                                {% if 'ROLE_ADMIN' not in user.roles and 'ROLE_TRAINER' not in user.roles %}
+                                    <span class="badge badge-ghost">
+                                        Apprenant
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <td>
+                            {% if user.isActive %}
+                                <span class="badge badge-success">Actif</span>
+                            {% else %}
+                                <span class="badge badge-error">Désactivé</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if user.isVerified %}
+                                <span class="badge badge-success">Oui</span>
+                            {% else %}
+                                <span class="badge badge-warning">Non</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ user.createdAt|date('d/m/Y') }}</td>
+
+                       <td>
+                            {% set isAdmin = 'ROLE_ADMIN' in user.roles %}
+                            {% set protectedAdmin = isAdmin and ((user.email|lower|trim) starts with 'admin') %}
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                {% if protectedAdmin %}
+                                    <span class="text-sm opacity-70">
+                                        Rôle protégé
+                                    </span>
+                                {% else %}
+                                    <a
+                                        href="{{ path('app_admin_user_role', {id: user.id}) }}"
+                                        class="btn btn-primary btn-xs"
+                                    >
+                                        Promouvoir
+                                    </a>
+                                {% endif %}
+
+                                {% if not isAdmin %}
+                                    <form
+                                        method="post"
+                                        action="{{ path('app_admin_user_activation', {
+                                            id: user.id
+                                        }) }}"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="_token"
+                                            value="{{ csrf_token('user_activation_' ~ user.id) }}"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="active"
+                                            value="{{ user.isActive ? '0' : '1' }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-outline btn-sm {{ user.isActive ? 'btn-error' : 'btn-success' }}"
+                                        >
+                                            {{ user.isActive ? 'Désactiver' : 'Activer' }}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="py-8 text-center">
+                            Aucun utilisateur ne correspond à votre recherche.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pages > 1 %}
+        <nav
+            aria-label="Pagination des utilisateurs"
+            class="mt-6 flex flex-wrap items-center justify-between gap-4"
+        >
+            <p>Page {{ page }} sur {{ pages }}</p>
+
+            <div class="flex gap-2">
+                {% if page > 1 %}
+                    <a
+                        href="{{ path('app_admin_user_index', {
+                            page: page - 1,
+                            q: search,
+                            status: status
+                        }) }}"
+                        class="btn btn-outline btn-sm"
+                        rel="prev"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+
+                {% if page < pages %}
+                    <a
+                        href="{{ path('app_admin_user_index', {
+                            page: page + 1,
+                            q: search,
+                            status: status
+                        }) }}"
+                        class="btn btn-outline btn-sm"
+                        rel="next"
+                    >
+                        Suivante
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    {% endif %}
+{% endblock %}

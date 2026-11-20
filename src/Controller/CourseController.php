@@ -39,8 +39,8 @@ final class CourseController extends AbstractController
         }
 
         $courses = $courseRepository->findPublishedPage($page, 9, $category);
-        $total = count($courses);
-        $pages = max(1, (int) ceil($total / 9));
+        $total = $courses->getTotalCount();
+        $pages = $courses->getPageCount();
 
         if ($page > $pages) {
             throw $this->createNotFoundException('Page introuvable.');
@@ -136,8 +136,8 @@ final class CourseController extends AbstractController
 
         $commentPage = max(1, $request->query->getInt('avis', 1));
         $comments = $commentRepository->findVisiblePage($course, $commentPage);
-        $commentCount = count($comments);
-        $commentPages = max(1, (int) ceil($commentCount / 5));
+        $commentCount = $comments->getTotalCount();
+        $commentPages = $comments->getPageCount();
 
         if ($commentPage > $commentPages) {
             throw $this->createNotFoundException('Page de commentaires introuvable.');

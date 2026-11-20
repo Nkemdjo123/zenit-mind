@@ -1,0 +1,57 @@
+{% extends 'admin/base.html.twig' %}
+
+{% form_theme roleForm _self %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="mt-2 space-y-1 font-medium text-red-600" role="alert">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block title %}Modifier un rôle — Zenit Mind{% endblock %}
+
+{% block body %}
+    <h1 class="text-3xl font-bold">Modifier le rôle</h1>
+
+    <div class="card mt-6 max-w-2xl bg-base-100 shadow">
+        <div class="card-body">
+            <h2 class="card-title">
+                {{ user.firstName }} {{ user.lastName }}
+            </h2>
+
+            <p class="mb-4 break-all opacity-70">
+                {{ user.email }}
+            </p>
+
+            {{ form_start(roleForm, {
+                attr: {class: 'space-y-5'}
+            }) }}
+                {{ form_errors(roleForm) }}
+                {{ form_row(roleForm.role) }}
+
+                <p class="mb-4">
+                    Vous pouvez promouvoir ou rétrograder cet utilisateur.
+                    Pour le passer apprenant, ses formations doivent d’abord
+                    être réattribuées à un autre formateur.
+                </p>
+
+                <div class="flex flex-wrap gap-3">
+                    <button type="submit" class="btn btn-primary">
+                        Enregistrer le rôle
+                    </button>
+
+                    <a
+                        href="{{ path('app_admin_user_index') }}"
+                        class="btn btn-ghost"
+                    >
+                        Annuler
+                    </a>
+                </div>
+            {{ form_end(roleForm) }}
+        </div>
+    </div>
+{% endblock %}

@@ -19,8 +19,8 @@ final class NewsController extends AbstractController
         $limit = 6;
 
         $news = $newsRepository->findPublishedPage($page, $limit);
-        $total = count($news);
-        $pages = max(1, (int) ceil($total / $limit));
+        $total = $news->getTotalCount();
+        $pages = $news->getPageCount();
 
         if ($page > $pages) {
             throw $this->createNotFoundException(

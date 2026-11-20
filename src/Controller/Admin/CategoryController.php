@@ -67,10 +67,7 @@ final class CategoryController extends AbstractController
 
             $category->setSlug($slug);
         }
-
-        
         $form->handleRequest($request);
-
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($category);
             $entityManager->flush();

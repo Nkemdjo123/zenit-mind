@@ -5,7 +5,9 @@ namespace App\Repository;
 use App\Entity\Course;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Doctrine\ORM\Tools\Pagination\Paginator;
+use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
+use Doctrine\ORM\Tools\Pagination\Window;
+use Doctrine\ORM\Tools\Pagination\WindowPage;
 use App\Entity\Category;
 
 /**
@@ -35,13 +37,16 @@ class CourseRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return Paginator<Course>
-     */
+     * @return WindowPage<Course>
+    */
     public function findPublishedPage(
         int $page,
         int $limit,
         ?Category $category = null,
-    ): Paginator {
+    ): WindowPage {
+        $page = max(1, $page);
+        $limit = max(1, $limit);
+
         $queryBuilder = $this->createQueryBuilder('course')
             ->addSelect('category', 'level')
             ->join('course.category', 'category')
@@ -49,9 +54,7 @@ class CourseRepository extends ServiceEntityRepository
             ->andWhere('course.isPublished = :published')
             ->setParameter('published', true)
             ->orderBy('course.createdAt', 'DESC')
-            ->addOrderBy('course.id', 'DESC')
-            ->setFirstResult(($page - 1) * $limit)
-            ->setMaxResults($limit);
+            ->addOrderBy('course.id', 'DESC');
 
         if ($category !== null) {
             $queryBuilder
@@ -59,16 +62,19 @@ class CourseRepository extends ServiceEntityRepository
                 ->setParameter('selectedCategory', $category);
         }
 
-        return new Paginator($queryBuilder->getQuery(), false);
+        return (new OffsetPaginator(fetchJoinCollection: false))->paginate(
+            $queryBuilder->getQuery(),
+            Window::fromPageNumberAndSize($page, $limit)
+        );
     }
 
     /**
-     * @return Paginator<Course>
+     * @return WindowPage<Course>
     */
     public function findAdminPage(
         int $page = 1,
         int $limit = 10,
-    ): Paginator {
+    ): WindowPage {
         $page = max(1, $page);
         $limit = max(1, $limit);
 
@@ -79,12 +85,12 @@ class CourseRepository extends ServiceEntityRepository
             ->join('course.trainer', 'trainer')
             ->orderBy('course.createdAt', 'DESC')
             ->addOrderBy('course.id', 'DESC')
-            ->setFirstResult(($page - 1) * $limit)
-            ->setMaxResults($limit)
             ->getQuery();
 
-        return new Paginator($query, fetchJoinCollection: false);
+        return (new OffsetPaginator(fetchJoinCollection: false))->paginate(
+            $query,
+            Window::fromPageNumberAndSize($page, $limit)
+        );
     }
-
 
 }

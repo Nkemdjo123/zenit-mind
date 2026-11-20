@@ -32,8 +32,8 @@ final class CourseController extends AbstractController
         $limit = 10;
 
         $courses = $courseRepository->findAdminPage($page, $limit);
-        $total = count($courses);
-        $pages = max(1, (int) ceil($total / $limit));
+        $total = $courses->getTotalCount();
+        $pages = $courses->getPageCount();
 
         if ($page > $pages) {
             throw $this->createNotFoundException(

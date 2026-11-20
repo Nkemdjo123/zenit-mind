@@ -6,7 +6,9 @@ use App\Entity\Comment;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\Course;
-use Doctrine\ORM\Tools\Pagination\Paginator;
+use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
+use Doctrine\ORM\Tools\Pagination\Window;
+use Doctrine\ORM\Tools\Pagination\WindowPage;
 
 /**
  * @extends ServiceEntityRepository<Comment>
@@ -21,10 +23,14 @@ class CommentRepository extends ServiceEntityRepository
 
 
     /**
-     * @return Paginator<Comment>
-     */
-    public function findVisiblePage(Course $course, int $page): Paginator
-    {
+     * @return WindowPage<Comment>
+    */
+    public function findVisiblePage(
+        Course $course,
+        int $page,
+    ): WindowPage {
+        $page = max(1, $page);
+
         $query = $this->createQueryBuilder('comment')
             ->addSelect('author')
             ->join('comment.author', 'author')
@@ -34,11 +40,12 @@ class CommentRepository extends ServiceEntityRepository
             ->setParameter('visible', true)
             ->orderBy('comment.createdAt', 'DESC')
             ->addOrderBy('comment.id', 'DESC')
-            ->setFirstResult(($page - 1) * 5)
-            ->setMaxResults(5)
             ->getQuery();
 
-        return new Paginator($query, false);
+        return (new OffsetPaginator(fetchJoinCollection: false))->paginate(
+            $query,
+            Window::fromPageNumberAndSize($page, 5)
+        );
     }
 
     public function getVisibleAverage(Course $course): ?float
