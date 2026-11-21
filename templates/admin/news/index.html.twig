@@ -1,0 +1,182 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Gestion des actualités — Zenit Mind{% endblock %}
+
+{% block body %}
+    <h1 class="text-3xl font-bold">Gestion des actualités</h1>
+
+    <p class="mt-2 mb-6 opacity-70">
+        {{ total }} actualité(s) enregistrée(s).
+    </p>
+
+    <a
+        href="{{ path('app_admin_news_new') }}"
+        class="btn btn-primary mb-6"
+    >
+        Ajouter une actualité
+    </a>
+
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+        <table class="table">
+            <caption class="sr-only">
+                Actualités, dates et statuts de publication
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Image</th>
+                    <th scope="col">Titre</th>
+                    <th scope="col">Création</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for article in news %}
+                    <tr>
+                        <td>
+                            <div class="w-28 overflow-hidden rounded-lg">
+                                {% include 'partials/_news_image.html.twig' with {
+                                    article: article,
+                                    imageClass: 'h-20 w-full object-cover'
+                                } only %}
+                            </div>
+                        </td>
+
+                        <td class="min-w-64">
+                            <p class="font-semibold">
+                                {{ article.name }}
+                            </p>
+
+                            <p class="mt-1 break-all text-sm opacity-70">
+                                {{ article.slug }}
+                            </p>
+                        </td>
+
+                        <td class="whitespace-nowrap">
+                            {{ article.createdAt|date('d/m/Y') }}
+                        </td>
+
+                        <td>
+                            {% if article.isPublished %}
+                                <span class="badge badge-success">
+                                    Publiée
+                                </span>
+                            {% else %}
+                                <span class="badge badge-warning">
+                                    Non publiée
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <a
+                                    href="{{ path('app_admin_news_edit', {id: article.id}) }}"
+                                    class="btn btn-primary mb-1 btn-sm"
+                                >
+                                    Modifier
+                                </a>
+
+                                <a
+                                    href="{{ path('app_admin_news_image', {id: article.id}) }}"
+                                    class="btn btn-outline btn-sm"
+                                >
+                                    Image
+                                </a>
+
+                                <form
+                                    method="post"
+                                    action="{{ path('app_admin_news_publication', {
+                                        id: article.id
+                                    }) }}"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="_token"
+                                        value="{{ csrf_token('news_publication_' ~ article.id) }}"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="published"
+                                        value="{{ article.isPublished ? '0' : '1' }}"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="page"
+                                        value="{{ page }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-outline btn-sm {{ article.isPublished ? 'btn-warning' : 'btn-success' }}"
+                                    >
+                                        {{ article.isPublished ? 'Masquer' : 'Publier' }}
+                                        <span class="sr-only">
+                                            : {{ article.name }}
+                                        </span>
+                                    </button>
+                                </form>
+
+                                {% if article.isPublished %}
+                                    <a
+                                        href="{{ path('app_news_show', {
+                                            slug: article.slug
+                                        }) }}"
+                                        class="btn btn-ghost btn-sm"
+                                    >
+                                        Voir sur le site
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="py-8 text-center">
+                            Aucune actualité enregistrée.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pages > 1 %}
+        <nav
+            aria-label="Pagination des actualités"
+            class="mt-6 flex flex-wrap items-center justify-between gap-4"
+        >
+            <p>Page {{ page }} sur {{ pages }}</p>
+
+            <div class="flex gap-2">
+                {% if page > 1 %}
+                    <a
+                        href="{{ path('app_admin_news_index', {
+                            page: page - 1
+                        }) }}"
+                        class="btn btn-outline btn-sm"
+                        rel="prev"
+                    >
+                        Précédente
+                    </a>
+                {% endif %}
+
+                {% if page < pages %}
+                    <a
+                        href="{{ path('app_admin_news_index', {
+                            page: page + 1
+                        }) }}"
+                        class="btn btn-outline btn-sm"
+                        rel="next"
+                    >
+                        Suivante
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+    {% endif %}
+{% endblock %}

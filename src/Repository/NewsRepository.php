@@ -53,4 +53,25 @@ class NewsRepository extends ServiceEntityRepository
             max(1, $limit),
         );
     }
+
+    /**
+    * @return WindowPage<News>
+    */
+    public function findAdminPage(
+        int $page = 1,
+        int $limit = 10,
+    ): WindowPage {
+        $page = max(1, $page);
+        $limit = max(1, min(100, $limit));
+
+        $query = $this->createQueryBuilder('article')
+            ->orderBy('article.createdAt', 'DESC')
+            ->addOrderBy('article.id', 'DESC')
+            ->getQuery();
+
+        return (new OffsetPaginator(fetchJoinCollection: false))->paginate(
+            $query,
+            Window::fromPageNumberAndSize($page, $limit)
+        );
+    }
 }

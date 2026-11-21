@@ -1,0 +1,57 @@
+{% extends 'admin/base.html.twig' %}
+
+{% form_theme newsForm _self %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="mt-2 space-y-1 font-medium text-red-600" role="alert">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block title %}
+    {{ isNew ? 'Créer une actualité' : 'Modifier une actualité' }} — Zenit Mind
+{% endblock %}
+
+{% block body %}
+    <h1 class="text-3xl font-bold">
+        {{ isNew ? 'Créer une actualité' : 'Modifier une actualité' }}
+    </h1>
+
+    <div class="card mt-6 max-w-4xl bg-base-100 shadow">
+        <div class="card-body">
+            {{ form_start(newsForm, {
+                attr: {class: 'space-y-5'}
+            }) }}
+                {{ form_errors(newsForm) }}
+
+                {{ form_row(newsForm.name) }}
+                {{ form_row(newsForm.content) }}
+                {{ form_row(newsForm.isPublished) }}
+
+                {% if isNew %}
+                    <p class="text-sm opacity-70">
+                        Après l’enregistrement, vous pourrez ajouter une image.
+                        Laissez l’actualité non publiée pour préparer son contenu.
+                    </p>
+                {% endif %}
+
+                <div class="flex flex-wrap gap-3 pt-4">
+                    <button type="submit" class="btn btn-primary">
+                        {{ isNew ? 'Créer l’actualité' : 'Enregistrer les modifications' }}
+                    </button>
+
+                    <a
+                        href="{{ path('app_admin_news_index') }}"
+                        class="btn btn-ghost"
+                    >
+                        Annuler
+                    </a>
+                </div>
+            {{ form_end(newsForm) }}
+        </div>
+    </div>
+{% endblock %}

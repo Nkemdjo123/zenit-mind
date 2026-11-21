@@ -3,79 +3,90 @@
         <ul class="menu w-full">
             <li class="menu-title">Administration</li>
 
-            <li>
-                <a
-                    href="{{ path('app_admin_dashboard') }}"
-                    {% if app.request.attributes.get('_route') == 'app_admin_dashboard' %}
-                        class="menu-active"
-                        aria-current="page"
-                    {% endif %}
-                >
-                    Tableau de bord
-                </a>
-            </li>
+                <li>
+                    <a
+                        href="{{ path('app_admin_dashboard') }}"
+                        {% if app.request.attributes.get('_route') == 'app_admin_dashboard' %}
+                            class="menu-active"
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        Tableau de bord
+                    </a>
+                </li>
 
-            <li>
-                <a
-                    href="{{ path('app_admin_course_index') }}"
-                    {% if app.request.attributes.get('_route') starts with 'app_admin_course_' %}
-                        class="menu-active"
-                        aria-current="page"
-                    {% endif %}
-                >
-                    Formations
-                </a>
-            </li>
+                <li>
+                    <a
+                        href="{{ path('app_admin_course_index') }}"
+                        {% if app.request.attributes.get('_route') starts with 'app_admin_course_' %}
+                            class="menu-active"
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        Formations
+                    </a>
+                </li>
 
-            <li>
-                <a
-                    href="{{ path('app_admin_category_index') }}"
-                    {% if app.request.attributes.get('_route') starts with 'app_admin_category_' %}
-                        class="menu-active"
-                        aria-current="page"
-                    {% endif %}
-                >
-                    Catégories
-                </a>
-            </li>
+                <li>
+                    <a
+                        href="{{ path('app_admin_category_index') }}"
+                        {% if app.request.attributes.get('_route') starts with 'app_admin_category_' %}
+                            class="menu-active"
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        Catégories
+                    </a>
+                </li>
 
-            <li>
-                <a
-                    href="{{ path('app_admin_level_index') }}"
-                    {% if app.request.attributes.get('_route') starts with 'app_admin_level_' %}
-                        class="menu-active"
-                        aria-current="page"
-                    {% endif %}
-                >
-                    Niveaux
-                </a>
-            </li>
+                <li>
+                    <a
+                        href="{{ path('app_admin_level_index') }}"
+                        {% if app.request.attributes.get('_route') starts with 'app_admin_level_' %}
+                            class="menu-active"
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        Niveaux
+                    </a>
+                </li>
 
-            <li>
-                <a
-                    href="{{ path('app_admin_user_index') }}"
-                    {% if app.request.attributes.get('_route') starts with 'app_admin_user_' %}
-                        class="menu-active"
-                        aria-current="page"
-                    {% endif %}
-                >
-                    Utilisateurs
-                </a>
-            </li>
+                <li>
+                    <a
+                        href="{{ path('app_admin_user_index') }}"
+                        {% if app.request.attributes.get('_route') starts with 'app_admin_user_' %}
+                            class="menu-active"
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        Utilisateurs
+                    </a>
+                </li>
 
-            <li>
-                <a
-                    href="{{ path('app_admin_comment_index') }}"
-                    {% if app.request.attributes.get('_route') starts with 'app_admin_comment_' %}
-                        class="menu-active"
-                        aria-current="page"
-                    {% endif %}
-                >
-                    Commentaires
-                </a>
-            </li>
+                <li>
+                    <a
+                        href="{{ path('app_admin_comment_index') }}"
+                        {% if app.request.attributes.get('_route') starts with 'app_admin_comment_' %}
+                            class="menu-active"
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        Commentaires
+                    </a>
+                </li>
 
-            <li>
+                <li>
+
+                    <a
+                        href="{{ path('app_admin_news_index') }}"
+                        {% if app.request.attributes.get('_route') starts with 'app_admin_news_' %}
+                            class="menu-active"
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        Actualités
+                    </a>
+                </li>
                 <a href="{{ path('app_home') }}">
                     Retour au site
                 </a>
