@@ -3,26 +3,193 @@
 {% block title %}Tableau de bord — Zenit Mind{% endblock %}
 
 {% block body %}
-    <h1 class="text-3xl font-bold">Tableau de bord</h1>
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold">Tableau de bord</h1>
 
-    <p class="mt-3">
-        Bienvenue {{ app.user.firstName }}.
-    </p>
+        <p class="mt-3 opacity-70">
+            Bienvenue {{ app.user.firstName }}.
+            Voici la situation actuelle de Zenit Mind.
+        </p>
+    </div>
 
-    <section class="card mt-8 bg-base-100 shadow">
-        <div class="card-body">
-            <h2 class="card-title">Espace de gestion</h2>
+    <section aria-labelledby="dashboard-stats">
+        <h2 id="dashboard-stats" class="sr-only">
+            Statistiques de la plateforme
+        </h2>
 
-            <p>
-                Retrouvez ici la gestion des formations, des utilisateurs,
-                des commentaires, des actualités et des réservations.
-            </p>
+        <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <article class="card h-full border border-base-300 bg-base-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title">Formations</h3>
 
-            <div class="card-actions mt-4">
-                <a href="{{ path('app_home') }}" class="btn btn-outline">
-                    Consulter le site public
-                </a>
-            </div>
+                    <p class="text-4xl font-bold text-primary">
+                        {{ courseCount }}
+                    </p>
+
+                    <p class="text-sm opacity-70">
+                        {{ publishedCourseCount }} publiée(s) ·
+                        {{ courseCount - publishedCourseCount }} non publiée(s)
+                    </p>
+
+                    <div class="card-actions mt-auto pt-4">
+                        <a
+                            href="{{ path('app_admin_course_index') }}"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Gérer les formations
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card h-full border border-base-300 bg-base-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title">Utilisateurs</h3>
+
+                    <p class="text-4xl font-bold text-primary">
+                        {{ userCount }}
+                    </p>
+
+                    <p class="text-sm opacity-70">
+                        {{ activeUserCount }} actif(s) ·
+                        {{ userCount - activeUserCount }} désactivé(s)
+                    </p>
+
+                    <div class="card-actions mt-auto pt-4">
+                        <a
+                            href="{{ path('app_admin_user_index') }}"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Gérer les utilisateurs
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card h-full border border-base-300 bg-base-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title">Actualités</h3>
+
+                    <p class="text-4xl font-bold text-primary">
+                        {{ newsCount }}
+                    </p>
+
+                    <p class="text-sm opacity-70">
+                        {{ publishedNewsCount }} publiée(s) ·
+                        {{ newsCount - publishedNewsCount }} non publiée(s)
+                    </p>
+
+                    <div class="card-actions mt-auto pt-4">
+                        <a
+                            href="{{ path('app_admin_news_index') }}"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Gérer les actualités
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card h-full border border-base-300 bg-base-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title">Commentaires</h3>
+
+                    <p class="text-4xl font-bold text-primary">
+                        {{ commentCount }}
+                    </p>
+
+                    <p class="text-sm opacity-70">
+                        {{ commentCount - hiddenCommentCount }} visible(s) ·
+                        {{ hiddenCommentCount }} masqué(s)
+                    </p>
+
+                    <div class="card-actions mt-auto pt-4">
+                        <a
+                            href="{{ path('app_admin_comment_index') }}"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Modérer les commentaires
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card h-full border border-base-300 bg-base-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title">Catégories</h3>
+
+                    <p class="text-4xl font-bold text-primary">
+                        {{ categoryCount }}
+                    </p>
+
+                    <p class="text-sm opacity-70">
+                        Domaines de formation du catalogue.
+                    </p>
+
+                    <div class="card-actions mt-auto pt-4">
+                        <a
+                            href="{{ path('app_admin_category_index') }}"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Gérer les catégories
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card h-full border border-base-300 bg-base-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title">Niveaux</h3>
+
+                    <p class="text-4xl font-bold text-primary">
+                        {{ levelCount }}
+                    </p>
+
+                    <p class="text-sm opacity-70">
+                        Niveaux et prérequis des formations.
+                    </p>
+
+                    <div class="card-actions mt-auto pt-4">
+                        <a
+                            href="{{ path('app_admin_level_index') }}"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Gérer les niveaux
+                        </a>
+                    </div>
+                </div>
+            </article>
         </div>
     </section>
+
+    {% if hiddenCommentCount > 0 %}
+        <section class="card mt-8 border border-warning bg-base-100">
+            <div class="card-body">
+                <h2 class="card-title">Suivi des commentaires masqués</h2>
+
+                <p>
+                    {{ hiddenCommentCount }} commentaire(s) sont actuellement
+                    masqués. Consultez leur contenu pour vérifier les
+                    éventuelles reformulations.
+                </p>
+
+                <div class="card-actions mt-4">
+                    <a
+                        href="{{ path('app_admin_comment_index', {
+                            visibility: 'hidden'
+                        }) }}"
+                        class="btn btn-warning btn-outline"
+                    >
+                        Consulter les avis masqués
+                    </a>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    <div class="mt-8">
+        <a href="{{ path('app_home') }}" class="btn btn-ghost">
+            Consulter le site public
+        </a>
+    </div>
 {% endblock %}
