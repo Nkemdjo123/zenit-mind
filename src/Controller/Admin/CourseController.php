@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Form\CourseImageType;
 use App\Repository\CourseRepository;
+use App\Repository\CategoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,12 +28,31 @@ final class CourseController extends AbstractController
     public function index(
         Request $request,
         CourseRepository $courseRepository,
+        CategoryRepository $categoryRepository,
     ): Response {
         $page = max(1, $request->query->getInt('page', 1));
-        $limit = 10;
 
-        $courses = $courseRepository->findAdminPage($page, $limit);
-        $total = $courses->getTotalCount();
+        $categorySlug = $request->query->getString('categorie');
+        $category = null;
+
+        if ($categorySlug !== '') {
+            $category = $categoryRepository->findOneBy([
+                'slug' => $categorySlug,
+            ]);
+
+            if ($category === null) {
+                throw $this->createNotFoundException(
+                    'Catégorie introuvable.'
+                );
+            }
+        }
+
+        $courses = $courseRepository->findAdminPage(
+            $page,
+            10,
+            $category
+        );
+
         $pages = $courses->getPageCount();
 
         if ($page > $pages) {
@@ -43,9 +63,14 @@ final class CourseController extends AbstractController
 
         return $this->render('admin/course/index.html.twig', [
             'courses' => $courses,
-            'total' => $total,
+            'total' => $courses->getTotalCount(),
             'page' => $page,
             'pages' => $pages,
+            'categories' => $categoryRepository->findBy(
+                [],
+                ['name' => 'ASC']
+            ),
+            'selectedCategorySlug' => $categorySlug,
         ]);
     }
 

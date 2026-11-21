@@ -60,6 +60,33 @@
                 </option>
             </select>
         </div>
+        <div>
+            <label for="user-role" class="mb-2 block font-medium">
+                Rôle
+            </label>
+
+            <select
+                id="user-role"
+                name="role"
+                class="select select-bordered"
+            >
+                <option value="" {{ selectedRole == '' ? 'selected' : '' }}>
+                    Tous les rôles
+                </option>
+
+                <option value="learner" {{ selectedRole == 'learner' ? 'selected' : '' }}>
+                    Apprenants
+                </option>
+
+                <option value="trainer" {{ selectedRole == 'trainer' ? 'selected' : '' }}>
+                    Formateurs
+                </option>
+
+                <option value="admin" {{ selectedRole == 'admin' ? 'selected' : '' }}>
+                    Administrateurs
+                </option>
+            </select>
+        </div>
 
         <button type="submit" class="btn btn-primary">
             Rechercher
@@ -226,7 +253,8 @@
                         href="{{ path('app_admin_user_index', {
                             page: page - 1,
                             q: search,
-                            status: status
+                            status: status,
+                            role: selectedRole
                         }) }}"
                         class="btn btn-outline btn-sm"
                         rel="prev"
@@ -240,7 +268,8 @@
                         href="{{ path('app_admin_user_index', {
                             page: page + 1,
                             q: search,
-                            status: status
+                            status: status,
+                            role: selectedRole
                         }) }}"
                         class="btn btn-outline btn-sm"
                         rel="next"

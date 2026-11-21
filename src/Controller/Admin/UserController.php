@@ -46,11 +46,18 @@ final class UserController extends AbstractController
             $status = '';
         }
 
+        $role = $request->query->getString('role');
+
+        if (!in_array($role, ['', 'learner', 'trainer', 'admin'], true)) {
+            $role = '';
+        }
+
         $users = $userRepository->findAdminPage(
             $page,
             $limit,
             $search,
-            $status
+            $status,
+            $role
         );
 
         $total = $users->getTotalCount();
@@ -69,6 +76,7 @@ final class UserController extends AbstractController
             'pages' => $pages,
             'search' => $search,
             'status' => $status,
+            'selectedRole' => $role,
         ]);
     }
 

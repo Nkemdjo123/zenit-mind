@@ -1,0 +1,148 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes formations — Zenit Mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-7xl px-6 py-10">
+        <h1 class="text-3xl font-bold">Mes formations</h1>
+
+        <p class="mt-2 mb-6 opacity-70">
+            {{ total }} formation(s) dont vous êtes le formateur.
+        </p>
+
+        <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+            <table class="table">
+                <caption class="sr-only">
+                    Vos formations et leur statut de publication
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Formation</th>
+                        <th scope="col">Catégorie</th>
+                        <th scope="col">Niveau</th>
+                        <th scope="col">Durée</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for course in courses %}
+                        <tr>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-24 shrink-0 overflow-hidden rounded-lg">
+                                        {% include 'partials/_course_image.html.twig' with {
+                                            course: course,
+                                            imageClass: 'h-16 w-full object-cover'
+                                        } only %}
+                                    </div>
+
+                                    <div>
+                                        <p class="font-semibold">
+                                            {{ course.title }}
+                                        </p>
+
+                                        <p class="text-sm opacity-70">
+                                            Créée le {{ course.createdAt|date('d/m/Y') }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>{{ course.category.name }}</td>
+
+                            <td>
+                                <span title="{{ course.level.prerequisite }}">
+                                    {{ course.level.name }}
+                                </span>
+                            </td>
+
+                            <td class="whitespace-nowrap">
+                                {% set hours = course.durationMinutes // 60 %}
+                                {% set minutes = course.durationMinutes % 60 %}
+
+                                {% if hours > 0 %}
+                                    {{ hours }} h{% if minutes > 0 %} {{ minutes }} min{% endif %}
+                                {% else %}
+                                    {{ minutes }} min
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if course.isPublished %}
+                                    <span class="badge badge-success">
+                                        Publiée
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-warning">
+                                        Non publiée
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if course.isPublished %}
+                                    <a
+                                        href="{{ path('app_course_show', {
+                                            slug: course.slug
+                                        }) }}"
+                                        class="btn btn-outline btn-sm"
+                                    >
+                                        Voir sur le site
+                                    </a>
+                                {% else %}
+                                    <span class="text-sm opacity-70">
+                                        Non visible sur le site
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="py-8 text-center">
+                                Aucune formation ne vous est encore attribuée.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pages > 1 %}
+            <nav
+                aria-label="Pagination de mes formations"
+                class="mt-6 flex flex-wrap items-center justify-between gap-4"
+            >
+                <p>Page {{ page }} sur {{ pages }}</p>
+
+                <div class="flex gap-2">
+                    {% if page > 1 %}
+                        <a
+                            href="{{ path('app_trainer_course_index', {
+                                page: page - 1
+                            }) }}"
+                            class="btn btn-outline btn-sm"
+                            rel="prev"
+                        >
+                            Précédente
+                        </a>
+                    {% endif %}
+
+                    {% if page < pages %}
+                        <a
+                            href="{{ path('app_trainer_course_index', {
+                                page: page + 1
+                            }) }}"
+                            class="btn btn-outline btn-sm"
+                            rel="next"
+                        >
+                            Suivante
+                        </a>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    </main>
+{% endblock %}

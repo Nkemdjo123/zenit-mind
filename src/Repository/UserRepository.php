@@ -79,6 +79,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         int $limit,
         string $search = '',
         string $status = '',
+        string $role = '',
     ): WindowPage {
         $page = max(1, $page);
         $limit = max(1, min(100, $limit));
@@ -97,15 +98,31 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
                 ->setParameter('search', '%'.$search.'%');
         }
 
-        if ($status === 'active' || $status === 'inactive') {
+        if (in_array($status, ['active', 'inactive'], true)) {
             $queryBuilder
                 ->andWhere('account.isActive = :active')
                 ->setParameter('active', $status === 'active');
         }
 
-        $paginator = new OffsetPaginator(fetchJoinCollection: false);
+        // Recherche des rôles dans leur représentation JSON sous MySQL.
+        // Les guillemets délimitent le rôle et ! échappe le caractère _.
+        if ($role === 'admin') {
+            $queryBuilder
+                ->andWhere("account.roles LIKE :adminRole ESCAPE '!'")
+                ->setParameter('adminRole', '%"ROLE!_ADMIN"%');
+        } elseif ($role === 'trainer') {
+            $queryBuilder
+                ->andWhere("account.roles LIKE :trainerRole ESCAPE '!'")
+                ->setParameter('trainerRole', '%"ROLE!_TRAINER"%');
+        } elseif ($role === 'learner') {
+            $queryBuilder
+                ->andWhere("account.roles NOT LIKE :adminRole ESCAPE '!'")
+                ->andWhere("account.roles NOT LIKE :trainerRole ESCAPE '!'")
+                ->setParameter('adminRole', '%"ROLE!_ADMIN"%')
+                ->setParameter('trainerRole', '%"ROLE!_TRAINER"%');
+        }
 
-        return $paginator->paginate(
+        return (new OffsetPaginator(fetchJoinCollection: false))->paginate(
             $queryBuilder->getQuery(),
             Window::fromPageNumberAndSize($page, $limit)
         );

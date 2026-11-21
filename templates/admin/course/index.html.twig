@@ -18,6 +18,44 @@
             Créer une formation
         </a>
     </header>
+    <form
+        method="get"
+        action="{{ path('app_admin_course_index') }}"
+        class="mb-6 flex flex-wrap items-end gap-4"
+    >
+        <div>
+            <label for="course-category" class="mb-2 block font-medium">
+                Catégorie
+            </label>
+
+            <select
+                id="course-category"
+                name="categorie"
+                class="select select-bordered"
+            >
+                <option value="">
+                    Toutes les catégories
+                </option>
+
+                {% for category in categories %}
+                    <option
+                        value="{{ category.slug }}"
+                        {{ selectedCategorySlug == category.slug ? 'selected' : '' }}
+                    >
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Filtrer
+        </button>
+
+        <a href="{{ path('app_admin_course_index') }}" class="btn btn-ghost">
+            Réinitialiser
+        </a>
+    </form>
 
     <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
         <table class="table">
@@ -177,7 +215,10 @@
         >
             {% if page > 1 %}
                 <a
-                    href="{{ path('app_admin_course_index', {page: page - 1}) }}"
+                    href="{{ path('app_admin_course_index', {
+                    page: page - 1,
+                    categorie: selectedCategorySlug
+                    }) }}"
                     class="btn btn-outline btn-sm"
                 >
                     Précédent
@@ -190,7 +231,10 @@
 
             {% if page < pages %}
                 <a
-                    href="{{ path('app_admin_course_index', {page: page + 1}) }}"
+                    href="{{ path('app_admin_course_index', {
+                    page: page + 1,
+                    categorie: selectedCategorySlug
+                    }) }}"
                     class="btn btn-outline btn-sm"
                 >
                     Suivant
