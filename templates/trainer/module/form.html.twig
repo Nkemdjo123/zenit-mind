@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% form_theme moduleForm _self %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="mt-2 space-y-1 font-medium text-red-600" role="alert">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block title %}
+    {{ isNew ? 'Ajouter un module' : 'Modifier un module' }} — Zenit Mind
+{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-3xl px-6 py-10">
+        <h1 class="text-3xl font-bold">
+            {{ isNew ? 'Ajouter un module' : 'Modifier un module' }}
+        </h1>
+
+        <p class="mt-2 mb-6 font-semibold text-primary">
+            {{ course.title }}
+        </p>
+
+        <div class="card bg-base-100 shadow">
+            <div class="card-body">
+                {{ form_start(moduleForm, {
+                    attr: {class: 'space-y-5'}
+                }) }}
+                    {{ form_errors(moduleForm) }}
+
+                    {{ form_row(moduleForm.title) }}
+                    {{ form_row(moduleForm.description) }}
+                    {{ form_row(moduleForm.position) }}
+
+                    <div class="flex flex-wrap gap-3 pt-4">
+                        <button type="submit" class="btn btn-primary">
+                            {{ isNew ? 'Ajouter le module' : 'Enregistrer les modifications' }}
+                        </button>
+
+                        <a
+                            href="{{ path('app_trainer_module_index', {
+                                id: course.id
+                            }) }}"
+                            class="btn btn-ghost"
+                        >
+                            Annuler
+                        </a>
+                    </div>
+                {{ form_end(moduleForm) }}
+            </div>
+        </div>
+    </main>
+{% endblock %}

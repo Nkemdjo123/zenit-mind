@@ -18,6 +18,7 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
     message: 'Ce slug est déjà utilisé par une autre formation.'
 )]
 
+
 #[Vich\Uploadable]
 class Course
 {
@@ -116,11 +117,18 @@ class Course
      */
     #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'course')]
     private Collection $comments;
+    /**
+     * @var Collection<int, Module>
+     */
+    #[ORM\OneToMany(targetEntity: Module::class, mappedBy: 'course')]
+    #[ORM\OrderBy(['position' => 'ASC', 'id' => 'ASC'])]
+    private Collection $modules;
 
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->comments = new ArrayCollection();
+        $this->modules = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -340,6 +348,34 @@ class Course
             // set the owning side to null (unless already changed)
             if ($comment->getCourse() === $this) {
                 $comment->setCourse(null);
+            }
+        }
+
+        return $this;
+    }
+    /**
+     * @return Collection<int, Module>
+     */
+    public function getModules(): Collection
+    {
+        return $this->modules;
+    }
+
+    public function addModule(Module $module): static
+    {
+        if (!$this->modules->contains($module)) {
+            $this->modules->add($module);
+            $module->setCourse($this);
+        }
+
+        return $this;
+    }
+
+    public function removeModule(Module $module): static
+    {
+        if ($this->modules->removeElement($module)) {
+            if ($module->getCourse() === $this) {
+                $module->setCourse(null);
             }
         }
 

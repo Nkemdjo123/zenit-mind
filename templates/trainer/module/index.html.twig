@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modules — {{ course.title }} — Zenit Mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-5xl px-6 py-10">
+
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success mb-6" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+        <a
+            href="{{ path('app_trainer_course_index') }}"
+            class="link"
+        >
+            Retour à mes formations
+        </a>
+
+        <h1 class="mt-6 text-3xl font-bold">
+            Modules de la formation
+        </h1>
+
+        <p class="mt-2 text-xl font-semibold text-primary">
+            {{ course.title }}
+        </p>
+
+        <p class="mt-2 mb-6 opacity-70">
+            {{ modules|length }} module(s).
+            Les modules sont affichés dans l’ordre de leur position.
+        </p>
+
+        <a
+            href="{{ path('app_trainer_module_new', {id: course.id}) }}"
+            class="btn btn-primary mb-6"
+        >
+            Ajouter un module
+        </a>
+
+        <div class="space-y-5">
+            {% for module in modules %}
+                <article class="card border border-base-300 bg-base-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="badge badge-primary badge-outline">
+                                Position {{ module.position }}
+                            </span>
+
+                            <h2 class="card-title">
+                                {{ module.title }}
+                            </h2>
+                        </div>
+
+                        {% if module.description %}
+                            <p class="mt-3 whitespace-pre-line break-words">{{ module.description }}</p>
+                        {% else %}
+                            <p class="mt-3 text-sm opacity-70">
+                                Aucune description renseignée.
+                            </p>
+                        {% endif %}
+                        <div class="card-actions mt-4">
+                            <a
+                                href="{{ path('app_trainer_lesson_index', {id: module.id}) }}"
+                                class="btn btn-primary btn-sm"
+                            >
+                                Leçons
+                                <span class="badge badge-sm">
+                                    {{ module.lessons|length }}
+                                </span>
+                            </a>
+                            <a
+                                href="{{ path('app_trainer_module_edit', {
+                                    id: module.id
+                                }) }}"
+                                class="btn btn-outline btn-sm"
+                            >
+                                Modifier
+                                <span class="sr-only"> : {{ module.title }}</span>
+                            </a>
+
+                            <a
+                                href="{{ path('app_trainer_module_delete', {
+                                    id: module.id
+                                }) }}"
+                                class="btn btn-error btn-outline btn-sm"
+                            >
+                                Supprimer
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            {% else %}
+                <div class="rounded-box border border-base-300 bg-base-100 p-8 text-center">
+                    Aucun module n’a encore été ajouté à cette formation.
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+{% endblock %}

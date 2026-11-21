@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% form_theme lessonForm _self %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="mt-2 space-y-1 font-medium text-red-600" role="alert">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block title %}
+    {{ isNew ? 'Ajouter une leçon' : 'Modifier une leçon' }} — Zenit Mind
+{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-4xl px-6 py-10">
+        <p class="text-sm opacity-70">{{ course.title }}</p>
+
+        <h1 class="mt-2 text-3xl font-bold">
+            {{ isNew ? 'Ajouter une leçon' : 'Modifier une leçon' }}
+        </h1>
+
+        <p class="mt-2 mb-6 font-semibold text-primary">
+            Module : {{ module.title }}
+        </p>
+
+        <div class="card bg-base-100 shadow">
+            <div class="card-body">
+                {{ form_start(lessonForm, {
+                    attr: {class: 'space-y-5'}
+                }) }}
+                    {{ form_errors(lessonForm) }}
+
+                    {{ form_row(lessonForm.title) }}
+                    {{ form_row(lessonForm.content) }}
+                    {% if not isNew and lesson.documentName %}
+                    <div class="rounded-lg border border-base-300 p-4">
+                        <p class="mb-3">
+                            Cette leçon possède déjà un document PDF.
+                        </p>
+
+                        <a
+                            href="{{ path('app_trainer_lesson_document', {
+                                id: lesson.id
+                            }) }}"
+                            class="btn btn-outline btn-sm"
+                            data-turbo="false"
+                        >
+                            Télécharger le PDF actuel
+                        </a>
+
+                        <p class="mt-3 text-sm">
+                            Pour conserver ce document, laissez le champ ci-dessous vide.
+                            Pour le remplacer, choisissez un nouveau PDF.
+                        </p>
+                    </div>
+                {% endif %}
+
+                {{ form_row(lessonForm.documentFile) }}
+
+                    <div class="grid gap-5 md:grid-cols-2">
+                        {{ form_row(lessonForm.position) }}
+                        {{ form_row(lessonForm.durationMinutes) }}
+                    </div>
+
+                    <div class="flex flex-wrap gap-3 pt-4">
+                        <button type="submit" class="btn btn-primary">
+                            {{ isNew ? 'Ajouter la leçon' : 'Enregistrer les modifications' }}
+                        </button>
+
+                        <a
+                            href="{{ path('app_trainer_lesson_index', {
+                                id: module.id
+                            }) }}"
+                            class="btn btn-ghost"
+                        >
+                            Annuler
+                        </a>
+                    </div>
+                {{ form_end(lessonForm) }}
+            </div>
+        </div>
+    </main>
+{% endblock %}

@@ -83,6 +83,14 @@
                             </td>
 
                             <td>
+                                <a
+                                    href="{{ path('app_trainer_module_index', {
+                                        id: course.id
+                                    }) }}"
+                                    class="btn btn-primary btn-sm mb-2"
+                                >
+                                    Modules
+                                </a>
                                 {% if course.isPublished %}
                                     <a
                                         href="{{ path('app_course_show', {

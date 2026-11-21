@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Supprimer une leçon — Zenit Mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-3xl px-6 py-10">
+        <h1 class="text-3xl font-bold">
+            Supprimer une leçon
+        </h1>
+
+        <p class="mt-3">
+            Formation : {{ course.title }}
+            <br>
+            Module : {{ module.title }}
+        </p>
+
+        <section class="card mt-6 border border-base-300 bg-base-100 shadow">
+            <div class="card-body">
+                <h2 class="card-title">{{ lesson.title }}</h2>
+
+                <div class="alert alert-warning mt-4" role="alert">
+                    <p>
+                        Cette suppression est définitive.
+                        Le contenu de la leçon et son éventuel PDF
+                        seront supprimés.
+                    </p>
+                </div>
+
+                <form
+                    action="{{ path('app_trainer_lesson_delete', {
+                        id: lesson.id
+                    }) }}"
+                    method="post"
+                    class="mt-6"
+                >
+                    <input
+                        type="hidden"
+                        name="_token"
+                        value="{{ csrf_token('lesson_delete_' ~ lesson.id) }}"
+                    >
+
+                    <div class="flex flex-wrap gap-3">
+                        <button type="submit" class="btn btn-error">
+                            Confirmer la suppression
+                        </button>
+
+                        <a
+                            href="{{ path('app_trainer_lesson_index', {
+                                id: module.id
+                            }) }}"
+                            class="btn btn-outline"
+                        >
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+{% endblock %}

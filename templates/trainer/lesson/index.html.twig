@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Leçons — {{ module.title }} — Zenit Mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-5xl px-6 py-10">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success mb-6" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <a
+            href="{{ path('app_trainer_module_index', {id: course.id}) }}"
+            class="link"
+        >
+            Retour aux modules
+        </a>
+
+        <p class="mt-6 text-sm opacity-70">{{ course.title }}</p>
+
+        <h1 class="mt-2 text-3xl font-bold">
+            Leçons : {{ module.title }}
+        </h1>
+
+        <p class="mt-2 mb-6 opacity-70">
+            {{ lessons|length }} leçon(s), classée(s) par position.
+        </p>
+        <a
+            href="{{ path('app_trainer_lesson_new', {id: module.id}) }}"
+            class="btn btn-primary mb-6"
+        >
+            Ajouter une leçon
+        </a>
+
+        <div class="space-y-5">
+            {% for lesson in lessons %}
+                <article class="card border border-base-300 bg-base-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="badge badge-primary badge-outline">
+                                Position {{ lesson.position }}
+                            </span>
+
+                            <span class="badge badge-ghost">
+                                {{ lesson.durationMinutes }} min
+                            </span>
+                        </div>
+
+                        <h2 class="card-title mt-3">
+                            {{ lesson.title }}
+                        </h2>
+
+                        {% if lesson.content %}
+                            <details class="mt-4">
+                                <summary class="cursor-pointer font-semibold">
+                                    Lire le contenu
+                                </summary>
+
+                                <div class="mt-4 whitespace-pre-line break-words">
+                                    {{ lesson.content }}
+                                </div>
+                            </details>
+                        {% endif %}
+
+                        {% if lesson.documentName %}
+                            <div class="card-actions mt-5">
+                                <a
+                                    href="{{ path('app_trainer_lesson_document', {
+                                        id: lesson.id
+                                    }) }}"
+                                    class="btn btn-primary btn-sm"
+                                    data-turbo="false"
+                                >
+                                    Télécharger le cours en PDF
+                                </a>
+                            </div>
+
+                            <div class="card-actions mt-5">
+                                <a
+                                    href="{{ path('app_trainer_lesson_edit', {
+                                        id: lesson.id
+                                    }) }}"
+                                    class="btn btn-outline btn-sm"
+                                >
+                                    Modifier la leçon
+                                </a>
+                                <a
+                                    href="{{ path('app_trainer_lesson_delete', {
+                                        id: lesson.id
+                                    }) }}"
+                                    class="btn btn-error btn-outline btn-sm"
+                                >
+                                    Supprimer la leçon
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <div class="rounded-box border border-base-300 bg-base-100 p-8 text-center">
+                    Aucune leçon dans ce module pour le moment.
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+{% endblock %}
