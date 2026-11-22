@@ -13,6 +13,10 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\HttpFoundation\File\File;
 use Vich\UploaderBundle\Mapping\Attribute as Vich;
+use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
+use Scheb\TwoFactorBundle\Model\Totp\TotpConfigurationInterface;
+use Scheb\TwoFactorBundle\Model\Totp\TwoFactorInterface;
+use Scheb\TwoFactorBundle\Model\BackupCodeInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
@@ -22,7 +26,7 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 )]
 
 #[Vich\Uploadable]
-class User implements UserInterface, PasswordAuthenticatedUserInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFactorInterface, BackupCodeInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -108,6 +112,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     */
     #[ORM\OneToMany(targetEntity: Enrollment::class, mappedBy: 'learner')]
     private Collection $enrollments;
+
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $totpSecret = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $totpEnabled = false;
+
+    /**
+     * @var list<string>|null
+     */
+    #[ORM\Column(type: Types::JSON, nullable: true)]
+    private ?array $backupCodeHashes = [];
 
     public function __construct()
     {
@@ -394,5 +410,105 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         return $this;
+    }
+
+    public function getTotpSecret(): ?string
+    {
+        return $this->totpSecret;
+    }
+
+    public function setTotpSecret(?string $totpSecret): static
+    {
+        $this->totpSecret = $totpSecret;
+
+        return $this;
+    }
+
+    public function isTotpEnabled(): bool
+    {
+        return $this->totpEnabled;
+    }
+
+    public function setTotpEnabled(bool $totpEnabled): static
+    {
+        $this->totpEnabled = $totpEnabled;
+
+        return $this;
+    }
+
+    public function isTotpAuthenticationEnabled(): bool
+    {
+        return $this->totpEnabled
+            && $this->totpSecret !== null
+            && $this->totpSecret !== '';
+    }
+
+    public function getTotpAuthenticationUsername(): string
+    {
+        return (string) $this->email;
+    }
+
+    public function getTotpAuthenticationConfiguration(): ?TotpConfigurationInterface
+    {
+        if ($this->totpSecret === null || $this->totpSecret === '') {
+            return null;
+        }
+
+        return new TotpConfiguration(
+            $this->totpSecret,
+            TotpConfiguration::ALGORITHM_SHA1,
+            30,
+            6
+        );
+    }
+    /**
+     * Remplace tous les codes de secours existants.
+     *
+     * @param list<string> $codes
+     */
+    public function replaceBackupCodes(array $codes): static
+    {
+        $this->backupCodeHashes = array_values(array_unique(array_map(
+            static fn (string $code): string =>
+                hash('sha256', strtolower(trim($code))),
+            $codes
+        )));
+
+        return $this;
+    }
+
+    public function getBackupCodesCount(): int
+    {
+        return count($this->backupCodeHashes ?? []);
+    }
+
+    public function isBackupCode(string $code): bool
+    {
+        $code = strtolower(trim($code));
+
+        if (preg_match('/\A[a-f0-9]{32}\z/', $code) !== 1) {
+            return false;
+        }
+
+        $candidateHash = hash('sha256', $code);
+
+        foreach ($this->backupCodeHashes ?? [] as $storedHash) {
+            if (hash_equals($storedHash, $candidateHash)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function invalidateBackupCode(string $code): void
+    {
+        $candidateHash = hash('sha256', strtolower(trim($code)));
+
+        $this->backupCodeHashes = array_values(array_filter(
+            $this->backupCodeHashes ?? [],
+            static fn (string $storedHash): bool =>
+                !hash_equals($storedHash, $candidateHash)
+        ));
     }
 }

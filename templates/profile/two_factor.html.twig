@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+
+{% if setupForm is defined %}
+    {% form_theme setupForm _self %}
+{% endif %}
+
+{% block title %}Double authentification — Zenit Mind{% endblock %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="mt-2 text-error" role="alert">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-2xl px-6 py-10">
+        <h1 class="text-3xl font-bold">
+            Double authentification
+        </h1>
+
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-error mt-6" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <section class="card mt-6 border border-base-300 bg-base-100 shadow">
+            <div class="card-body">
+                {% if enabled %}
+                    <div class="alert alert-success" role="status">
+                        La double authentification est déjà activée.
+                        <a
+                            href="{{ path('app_two_factor_backup_codes') }}"
+                            class="btn btn-primary mt-4"
+                        >
+                            Gérer mes codes de secours
+                        </a>
+                    </div>
+
+                    <p class="mt-4">
+                        Votre application fournira le code demandé
+                        lors de vos prochaines connexions.
+                    </p>
+                {% else %}
+                    <h2 class="card-title">
+                        Associer votre application
+                    </h2>
+
+                    <ol class="mt-4 list-decimal space-y-2 pl-5">
+                        <li>Ouvrez votre application d’authentification.</li>
+                        <li>Ajoutez un compte en scannant ce QR code.</li>
+                        <li>
+                            Confirmez votre mot de passe et saisissez
+                            le code à six chiffres.
+                        </li>
+                    </ol>
+
+                    <div class="my-6 flex justify-center">
+                        <img
+                            src="{{ qrCodeDataUri }}"
+                            alt="QR code pour associer votre compte"
+                            width="256"
+                            height="256"
+                            class="rounded-lg bg-white"
+                        >
+                    </div>
+
+                    <details class="mb-6 rounded-lg border border-base-300 p-4">
+                        <summary class="cursor-pointer font-semibold">
+                            Saisir la clé manuellement
+                        </summary>
+
+                        <p class="mt-3">
+                            Compte : {{ app.user.email }}
+                        </p>
+
+                        <code class="mt-2 block break-all">{{ secret }}</code>
+
+                        <p class="mt-3 text-sm">
+                            Type : basé sur le temps, six chiffres,
+                            période de trente secondes.
+                        </p>
+                    </details>
+
+                    <p class="mb-5 text-sm">
+                        Cette configuration expire après dix minutes.
+                        Gardez la clé et le QR code confidentiels.
+                    </p>
+
+                    {{ form_start(setupForm, {
+                        attr: {
+                            class: 'space-y-5',
+                            'data-turbo': 'false'
+                        }
+                    }) }}
+                        {{ form_errors(setupForm) }}
+                        {{ form_row(setupForm.currentPassword) }}
+                        {{ form_row(setupForm.code) }}
+
+                        <button type="submit" class="btn btn-primary">
+                            Activer la double authentification
+                        </button>
+                    {{ form_end(setupForm) }}
+                {% endif %}
+
+                <a
+                    href="{{ path('app_profile') }}"
+                    class="btn btn-outline mt-5"
+                >
+                    Retour au profil
+                </a>
+            </div>
+        </section>
+    </main>
+{% endblock %}

@@ -36,11 +36,25 @@ security:
                 target: app_home
                 enable_csrf: true
 
+            two_factor:
+                auth_form_path: 2fa_login
+                check_path: 2fa_login_check
+                default_target_path: app_home
+                post_only: true
+                enable_csrf: true
+                csrf_parameter: _csrf_token
+                csrf_token_id: two_factor_main
+
     # Note: Only the *first* matching rule is applied
     access_control:
+        - { path: ^/logout(?:/|$), roles: PUBLIC_ACCESS }
+        - { path: ^/2fa(?:_check)?$, roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
+
         - { path: ^/admin(?:/|$), roles: ROLE_ADMIN }
         - { path: ^/formateur(?:/|$), roles: ROLE_TRAINER }
         - { path: ^/apprenant(?:/|$), roles: ROLE_USER }
+
+        - { path: ^/, allow_if: "not is_granted('IS_AUTHENTICATED_2FA_IN_PROGRESS')" }
 
 when@test:
     security:
