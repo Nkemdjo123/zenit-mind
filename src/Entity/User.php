@@ -103,11 +103,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'author')]
     private Collection $comments;
 
+    /**
+     * @var Collection<int, Enrollment>
+    */
+    #[ORM\OneToMany(targetEntity: Enrollment::class, mappedBy: 'learner')]
+    private Collection $enrollments;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->taughtCourses = new ArrayCollection();
         $this->comments = new ArrayCollection();
+        $this->enrollments = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -354,6 +361,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             if ($comment->getAuthor() === $this) {
                 $comment->setAuthor(null);
             }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Enrollment>
+     */
+    public function getEnrollments(): Collection
+    {
+        return $this->enrollments;
+    }
+
+    public function addEnrollment(Enrollment $enrollment): static
+    {
+        if (!$this->enrollments->contains($enrollment)) {
+            $this->enrollments->add($enrollment);
+            $enrollment->setLearner($this);
+        }
+
+        return $this;
+    }
+
+    public function removeEnrollment(Enrollment $enrollment): static
+    {
+        if (
+            $this->enrollments->removeElement($enrollment)
+            && $enrollment->getLearner() === $this
+        ) {
+            $enrollment->setLearner(null);
         }
 
         return $this;

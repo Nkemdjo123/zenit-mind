@@ -124,11 +124,18 @@ class Course
     #[ORM\OrderBy(['position' => 'ASC', 'id' => 'ASC'])]
     private Collection $modules;
 
+    /**
+     * @var Collection<int, Enrollment>
+    */
+    #[ORM\OneToMany(targetEntity: Enrollment::class, mappedBy: 'course')]
+    private Collection $enrollments;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->comments = new ArrayCollection();
         $this->modules = new ArrayCollection();
+        $this->enrollments = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -377,6 +384,36 @@ class Course
             if ($module->getCourse() === $this) {
                 $module->setCourse(null);
             }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Enrollment>
+     */
+    public function getEnrollments(): Collection
+    {
+        return $this->enrollments;
+    }
+
+    public function addEnrollment(Enrollment $enrollment): static
+    {
+        if (!$this->enrollments->contains($enrollment)) {
+            $this->enrollments->add($enrollment);
+            $enrollment->setCourse($this);
+        }
+
+        return $this;
+    }
+
+    public function removeEnrollment(Enrollment $enrollment): static
+    {
+        if (
+            $this->enrollments->removeElement($enrollment)
+            && $enrollment->getCourse() === $this
+        ) {
+            $enrollment->setCourse(null);
         }
 
         return $this;

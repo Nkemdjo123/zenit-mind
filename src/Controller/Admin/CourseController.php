@@ -380,6 +380,23 @@ final class CourseController extends AbstractController
                 );
             }
 
+            if (
+                !$course->getModules()->isEmpty()
+                || !$course->getEnrollments()->isEmpty()
+            ) {
+                $this->addFlash(
+                    'error',
+                    'Cette formation contient des modules ou des inscriptions. '
+                    .'Elle ne peut pas être supprimée. Vous pouvez la dépublier.'
+                );
+
+                return $this->redirectToRoute(
+                    'app_admin_course_index',
+                    [],
+                    Response::HTTP_SEE_OTHER
+                );
+            }
+
             $entityManager->remove($course);
             $entityManager->flush();
 

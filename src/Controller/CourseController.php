@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Repository\CategoryRepository;
 use App\Repository\CourseRepository;
 use App\Repository\CommentRepository;
+use App\Repository\EnrollmentRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -68,6 +69,7 @@ final class CourseController extends AbstractController
         CourseRepository $courseRepository,
         CommentRepository $commentRepository,
         EntityManagerInterface $entityManager,
+         EnrollmentRepository $enrollmentRepository,
     ): Response {
         $course = $courseRepository->findOneBy([
             'slug' => $slug,
@@ -79,6 +81,12 @@ final class CourseController extends AbstractController
         }
 
         $user = $this->getUser();
+        $enrollment = $user instanceof User
+        ? $enrollmentRepository->findOneBy([
+            'learner' => $user,
+            'course' => $course,
+        ])
+        : null;
         $existingComment = null;
         $form = null;
 
@@ -158,6 +166,7 @@ final class CourseController extends AbstractController
             'averageRating' => $commentRepository->getVisibleAverage($course),
             'commentForm' => $form?->createView(),
             'existingComment' => $existingComment,
+            'enrollment' => $enrollment,
         ], $response);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Controller\Trainer;
 
 use App\Entity\User;
 use App\Repository\CourseRepository;
+use App\Repository\EnrollmentRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -56,5 +57,49 @@ final class CourseController extends AbstractController
             'page' => $page,
             'pages' => $pages,
         ]);
+    }
+
+    #[Route(
+        '/formateur/formations/{id}/apprenants',
+        name: 'app_trainer_course_learners',
+        requirements: ['id' => '\d+'],
+        methods: ['GET']
+    )]
+    public function learners(
+        int $id,
+        CourseRepository $courseRepository,
+        EnrollmentRepository $enrollmentRepository,
+    ): Response {
+        $user = $this->getUser();
+
+        if (
+            !$user instanceof User
+            || !$user->isActive()
+            || !$user->isVerified()
+        ) {
+            throw $this->createAccessDeniedException(
+                'Votre compte doit être actif et vérifié.'
+            );
+        }
+
+        $course = $courseRepository->findOneBy([
+            'id' => $id,
+            'trainer' => $user,
+        ]);
+
+        if ($course === null) {
+            throw $this->createNotFoundException(
+                'Formation introuvable dans votre espace.'
+            );
+        }
+
+        $response = $this->render('trainer/course/learners.html.twig', [
+            'course' => $course,
+            'enrollments' => $enrollmentRepository->findForCourse($course),
+        ]);
+
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 }

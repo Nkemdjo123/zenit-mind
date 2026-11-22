@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes formations — Zenit Mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-7xl px-6 py-10">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success mb-6" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <h1 class="text-3xl font-bold">Mes formations</h1>
+
+        <p class="mt-3 mb-8">
+            Retrouvez les formations auxquelles vous êtes inscrit.
+        </p>
+
+        <div class="grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {% for enrollment in enrollments %}
+                {% set course = enrollment.course %}
+
+                <article class="card h-full border border-base-300 bg-base-100 shadow">
+                    <figure>
+                        {% include 'partials/_course_image.html.twig' with {
+                            course: course,
+                            imageClass: 'h-48 w-full object-cover'
+                        } only %}
+                    </figure>
+
+                    <div class="card-body">
+                        <div class="flex flex-wrap gap-2">
+                            <span class="badge badge-primary badge-outline">
+                                {{ course.category.name }}
+                            </span>
+
+                            <span class="badge badge-ghost">
+                                {{ course.level.name }}
+                            </span>
+                        </div>
+
+                        <h2 class="card-title mt-3">
+                            {{ course.title }}
+                        </h2>
+
+                        <p class="text-sm">
+                            Inscrit le {{ enrollment.createdAt|date('d/m/Y') }}
+                        </p>
+
+                        <div class="card-actions mt-auto pt-5">
+                            {% if course.isPublished %}
+                               <a
+                                    href="{{ path('app_learner_course_show', {
+                                        id: course.id
+                                    }) }}"
+                                    class="btn btn-primary"
+                                >
+                                    Accéder aux leçons
+                                </a>
+                            {% else %}
+                                <span class="badge badge-warning">
+                                    Formation temporairement indisponible
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% else %}
+                <div class="col-span-full rounded-lg border border-base-300 p-6">
+                    <p>Vous n’êtes inscrit à aucune formation.</p>
+
+                    <a
+                        href="{{ path('app_course_index') }}"
+                        class="btn btn-primary mt-4"
+                    >
+                        Découvrir les formations
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+{% endblock %}

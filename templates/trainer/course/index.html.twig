@@ -91,6 +91,15 @@
                                 >
                                     Modules
                                 </a>
+
+                                <a
+                                    href="{{ path('app_trainer_course_learners', {
+                                        id: course.id
+                                    }) }}"
+                                    class="btn btn-outline btn-sm"
+                                >
+                                    Apprenants
+                                </a>
                                 {% if course.isPublished %}
                                     <a
                                         href="{{ path('app_course_show', {

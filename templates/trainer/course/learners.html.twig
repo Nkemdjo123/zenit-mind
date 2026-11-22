@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Apprenants inscrits — {{ course.title }}{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-5xl px-6 py-10">
+        <a
+            href="{{ path('app_trainer_course_index') }}"
+            class="link"
+        >
+            Retour à mes formations
+        </a>
+
+        <header class="my-8">
+            <p class="text-sm">{{ course.title }}</p>
+
+            <h1 class="mt-2 text-3xl font-bold">
+                Apprenants inscrits
+            </h1>
+
+            <p class="mt-3">
+                {{ enrollments|length }} inscription(s)
+            </p>
+        </header>
+
+        <div class="overflow-x-auto rounded-lg border border-base-300 bg-base-100">
+            <table class="table">
+                <caption class="sr-only">
+                    Apprenants inscrits à {{ course.title }}
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Apprenant</th>
+                        <th scope="col">Date d’inscription</th>
+                        <th scope="col">État du compte</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for enrollment in enrollments %}
+                        {% set learner = enrollment.learner %}
+
+                        <tr>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    {% include 'partials/_user_avatar.html.twig' with {
+                                        user: learner,
+                                        avatarClass: 'h-12 w-12 rounded-full object-cover'
+                                    } only %}
+
+                                    <span class="font-semibold">
+                                        {{ learner.firstName }}
+                                        {{ learner.lastName }}
+                                    </span>
+                                </div>
+                            </td>
+
+                            <td>
+                                {{ enrollment.createdAt|date('d/m/Y à H:i') }}
+                            </td>
+
+                            <td>
+                                {% if not learner.isActive %}
+                                    <span class="badge badge-error">
+                                        Désactivé
+                                    </span>
+                                {% elseif not learner.isVerified %}
+                                    <span class="badge badge-warning">
+                                        E-mail non confirmé
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-success">
+                                        Actif
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="py-8 text-center">
+                                Aucun apprenant inscrit à cette formation.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+{% endblock %}

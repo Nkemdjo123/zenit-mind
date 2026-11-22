@@ -33,9 +33,10 @@
     and commentForm.vars.submitted %}
 
     <main class="mx-auto max-w-5xl px-6 py-12">
-
         {% for message in app.flashes('success') %}
-            <div role="status" class="alert alert-success mb-6">{{ message }}</div>
+            <div class="alert alert-success mb-6" role="status">
+                {{ message }}
+            </div>
         {% endfor %}
 
         {% for message in app.flashes('warning') %}
@@ -147,6 +148,55 @@
                         <dd>{{ course.level.prerequisite }}</dd>
                     </div>
                 </dl>
+
+                <div class="mt-6">
+                    {% if app.user %}
+                        {% if app.user.isActive and app.user.isVerified %}
+                            {% if enrollment %}
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <span class="badge badge-success">
+                                        Vous êtes inscrit
+                                    </span>
+
+                                    <a
+                                        href="{{ path('app_learner_course_show', {
+                                            id: course.id
+                                        }) }}"
+                                        class="btn btn-primary"
+                                    >
+                                        Accéder aux leçons
+                                    </a>
+                                </div>
+                            {% else %}
+                                <form
+                                    action="{{ path('app_enrollment_create', {
+                                        id: course.id
+                                    }) }}"
+                                    method="post"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="_token"
+                                        value="{{ csrf_token('enrollment_create_' ~ course.id) }}"
+                                    >
+
+                                    <button type="submit" class="btn btn-primary">
+                                        S’inscrire à cette formation
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <p class="text-error" role="alert">
+                                Votre compte doit être actif et votre adresse e-mail
+                                confirmée pour vous inscrire.
+                            </p>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-primary">
+                            Se connecter pour s’inscrire
+                        </a>
+                    {% endif %}
+                </div>
             </div>
 
             <input

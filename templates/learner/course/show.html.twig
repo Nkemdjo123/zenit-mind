@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ course.title }} — Mon apprentissage{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-5xl px-6 py-10">
+        <a
+            href="{{ path('app_learner_course_index') }}"
+            class="link"
+        >
+            Retour à mes formations
+        </a>
+
+        <header class="my-8">
+            <span class="badge badge-primary badge-outline">
+                {{ course.category.name }}
+            </span>
+
+            <h1 class="mt-4 text-3xl font-bold">
+                {{ course.title }}
+            </h1>
+
+            <p class="mt-3 text-sm">
+                Inscrit depuis le {{ enrollment.createdAt|date('d/m/Y') }}
+            </p>
+        </header>
+
+        <div class="space-y-8">
+            {% for module in modules %}
+                <section class="card border border-base-300 bg-base-100 shadow">
+                    <div class="card-body">
+                        <span class="badge badge-ghost">
+                            Module {{ module.position }}
+                        </span>
+
+                        <h2 class="card-title mt-2">
+                            {{ module.title }}
+                        </h2>
+
+                        {% if module.description %}
+                            <p class="whitespace-pre-line">{{ module.description }}</p>
+                        {% endif %}
+
+                        <div class="mt-5 space-y-4">
+                            {% for lesson in module.lessons %}
+                                <details class="rounded-lg border border-base-300 p-4">
+                                    <summary class="cursor-pointer font-semibold">
+                                        {{ lesson.position }}.
+                                        {{ lesson.title }}
+
+                                        <span class="ml-2 text-sm font-normal">
+                                            — {{ lesson.durationMinutes }} min
+                                        </span>
+                                    </summary>
+
+                                    <div class="mt-4">
+                                        {% if lesson.content %}
+                                            <div class="whitespace-pre-line break-words">{{ lesson.content }}</div>
+                                        {% endif %}
+
+                                        {% if lesson.documentName %}
+                                            <div class="mt-5">
+                                                <a
+                                                    href="{{ path('app_learner_lesson_document', {
+                                                        id: lesson.id
+                                                    }) }}"
+                                                    class="btn btn-primary btn-sm"
+                                                    data-turbo="false"
+                                                >
+                                                    Télécharger le cours en PDF
+                                                </a>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </details>
+                            {% else %}
+                                <p class="text-sm">
+                                    Aucune leçon disponible dans ce module.
+                                </p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+            {% else %}
+                <div class="rounded-lg border border-base-300 p-6">
+                    Les modules de cette formation seront disponibles prochainement.
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+{% endblock %}

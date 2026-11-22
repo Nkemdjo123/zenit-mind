@@ -59,6 +59,14 @@
                             <a href="{{ path('app_profile') }}">Mon profil</a>
                         </li>
 
+                        {% if is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN') %}
+                            <li>
+                                <a href="{{ path('app_learner_course_index') }}">
+                                    Mes formations suivies
+                                </a>
+                            </li>
+                        {% endif %}
+
                         {% if is_granted('ROLE_TRAINER') %}
                             <li>
                                 <a href="{{ path('app_trainer_course_index') }}">
