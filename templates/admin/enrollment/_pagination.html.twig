@@ -1,0 +1,30 @@
+{% if pages > 1 %}
+    <nav
+        aria-label="Pagination"
+        class="mt-6 flex flex-wrap items-center justify-center gap-4"
+    >
+        {% if page > 1 %}
+            <a
+                href="{{ path(route, parameters|merge({
+                    page: page - 1
+                })) }}"
+                class="btn btn-outline btn-sm"
+            >
+                Précédent
+            </a>
+        {% endif %}
+
+        <span>Page {{ page }} sur {{ pages }}</span>
+
+        {% if page < pages %}
+            <a
+                href="{{ path(route, parameters|merge({
+                    page: page + 1
+                })) }}"
+                class="btn btn-outline btn-sm"
+            >
+                Suivant
+            </a>
+        {% endif %}
+    </nav>
+{% endif %}

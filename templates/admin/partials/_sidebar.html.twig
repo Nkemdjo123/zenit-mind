@@ -87,6 +87,18 @@
                         Actualités
                     </a>
                 </li>
+
+                <li>
+                    <a
+                        href="{{ path('app_admin_enrollment_index') }}"
+                        {% if app.request.attributes.get('_route') starts with 'app_admin_enrollment_' %}
+                            class="menu-active"
+                            aria-current="page"
+                        {% endif %}
+                    >
+                        Inscriptions
+                    </a>
+                </li>
                 <a href="{{ path('app_home') }}">
                     Retour au site
                 </a>

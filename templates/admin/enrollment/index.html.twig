@@ -1,0 +1,81 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Inscriptions par formation — Administration{% endblock %}
+
+{% block body %}
+    <h1 class="text-3xl font-bold">Inscriptions par formation</h1>
+
+    <p class="mb-6 mt-3">
+        {{ total }} formation(s).
+        Sélectionnez une formation pour consulter ses inscrits.
+    </p>
+
+    <div class="overflow-x-auto rounded-lg border border-base-300 bg-base-100">
+        <table class="table">
+            <caption class="sr-only">
+                Nombre d’inscrits par formation
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col">Formation</th>
+                    <th scope="col">Formateur</th>
+                    <th scope="col">Inscrits</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for course in courses %}
+                    <tr>
+                        <td>
+                            <p class="font-semibold">{{ course.title }}</p>
+
+                            {% if not course.isPublished %}
+                                <span class="badge badge-warning badge-sm mt-2">
+                                    Non publiée
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ course.trainer.firstName }}
+                            {{ course.trainer.lastName }}
+                        </td>
+
+                        <td>
+                            <span class="badge badge-primary">
+                                {{ counts[course.id]|default(0) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ path('app_admin_enrollment_course', {
+                                    id: course.id
+                                }) }}"
+                                class="btn btn-outline btn-sm"
+                            >
+                                Voir les inscrits
+                                <span class="sr-only"> : {{ course.title }}</span>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="py-8 text-center">
+                            Aucune formation disponible.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include 'admin/enrollment/_pagination.html.twig' with {
+        page: page,
+        pages: pages,
+        route: 'app_admin_enrollment_index',
+        parameters: {}
+    } only %}
+{% endblock %}
