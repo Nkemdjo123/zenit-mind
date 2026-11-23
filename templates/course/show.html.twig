@@ -150,7 +150,11 @@
                 </dl>
 
                 <div class="mt-6">
-                    {% if app.user %}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <p class="text-sm">
+                            Les inscriptions se font depuis un compte apprenant.
+                        </p>
+                    {% elseif app.user %}
                         {% if app.user.isActive and app.user.isVerified %}
                             {% if enrollment %}
                                 <div class="flex flex-wrap items-center gap-3">
@@ -169,7 +173,7 @@
                                 </div>
                             {% else %}
                                 <form
-                                    action="{{ path('app_enrollment_create', {
+                                    action="{{ path('app_cart_add', {
                                         id: course.id
                                     }) }}"
                                     method="post"
@@ -177,11 +181,11 @@
                                     <input
                                         type="hidden"
                                         name="_token"
-                                        value="{{ csrf_token('enrollment_create_' ~ course.id) }}"
+                                        value="{{ csrf_token('cart_add_' ~ course.id) }}"
                                     >
 
                                     <button type="submit" class="btn btn-primary">
-                                        S’inscrire à cette formation
+                                        Ajouter au panier
                                     </button>
                                 </form>
                             {% endif %}

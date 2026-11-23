@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon panier — Zenit Mind{% endblock %}
+
+{% block body %}
+    <main class="mx-auto max-w-5xl px-6 py-10">
+        <h1 class="mb-6 text-3xl font-bold">Mon panier</h1>
+
+        {% for type in ['success', 'info', 'warning'] %}
+            {% for message in app.flashes(type) %}
+                <div class="alert alert-{{ type }} mb-5" role="status">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        {% if courses is not empty %}
+            <p class="mb-6">
+                Vérifiez votre sélection avant de confirmer vos inscriptions.
+            </p>
+
+            <div class="space-y-4">
+                {% for course in courses %}
+                    <article class="card border border-base-300 bg-base-100 shadow">
+                        <div class="card-body">
+                            <h2 class="card-title">{{ course.title }}</h2>
+
+                            <p>
+                                {{ (course.priceInCents / 100)|number_format(2, ',', ' ') }} €
+                            </p>
+
+                            <div class="card-actions mt-3">
+                                <a
+                                    href="{{ path('app_course_show', {
+                                        slug: course.slug
+                                    }) }}"
+                                    class="btn btn-outline btn-sm"
+                                >
+                                    Voir la formation
+                                </a>
+
+                                <form
+                                    action="{{ path('app_cart_remove', {
+                                        id: course.id
+                                    }) }}"
+                                    method="post"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="_token"
+                                        value="{{ csrf_token('cart_remove_' ~ course.id) }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-error btn-outline btn-sm"
+                                    >
+                                        Retirer
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <p class="my-6 text-xl font-bold">
+                Total indicatif :
+                {{ (totalInCents / 100)|number_format(2, ',', ' ') }} €
+            </p>
+
+            <form
+                action="{{ path('app_cart_confirm') }}"
+                method="post"
+            >
+                <input
+                    type="hidden"
+                    name="_token"
+                    value="{{ csrf_token(confirmationTokenId) }}"
+                >
+
+                <button type="submit" class="btn btn-primary">
+                    Confirmer mes inscriptions
+                </button>
+            </form>
+        {% else %}
+            <p>Votre panier est vide.</p>
+        {% endif %}
+
+        <a
+            href="{{ path('app_course_index') }}"
+            class="btn btn-outline mt-6"
+        >
+            Continuer à consulter les formations
+        </a>
+    </main>
+{% endblock %}
