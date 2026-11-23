@@ -65,13 +65,13 @@
                                     Mes formations suivies
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ path('app_cart_index') }}">
+                                    Mon panier
+                                </a>
+                            </li>
                         {% endif %}
 
-                        <li>
-                            <a href="{{ path('app_cart_index') }}">
-                                Mon panier
-                            </a>
-                        </li>
 
                         {% if is_granted('ROLE_TRAINER') %}
                             <li>

@@ -4,23 +4,125 @@
 
 {% block body %}
     <main>
-        <section class="hero bg-base-200 py-20">
-            <div class="hero-content text-center">
-                <div class="max-w-2xl">
-                    <span class="badge badge-primary">Zenit-mind</span>
+        <section
+            class="hero min-h-[420px] bg-cover bg-center py-16"
+            style="background-image: linear-gradient(rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.82)), url('{{ asset('images/banner/accueil.png') }}'); color: #172033;"
+        >
+            <div class="hero-content w-full text-center">
+                <div class="max-w-3xl">
+                    <span class="badge badge-primary">Zenit Mind</span>
 
-                    <h1 class="mt-6 text-4xl font-bold md:text-5xl">
-                        Développez vos compétences à votre rythme
-                    </h1>
+                    {% if app.user %}
+                        <h1 class="mt-6 text-4xl font-bold md:text-5xl">
+                            Bonjour {{ app.user.firstName }}
+                        </h1>
 
-                    <p class="py-6 text-lg">
-                        Informatique, bureautique, design, langues et
-                        comptabilité : découvrez nos formations.
-                    </p>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <p class="py-6 text-lg">
+                                Retrouvez votre espace d’administration pour gérer
+                                les formations, les utilisateurs et les inscriptions.
+                            </p>
 
-                    <a href="{{ path('app_course_index') }}" class="btn btn-primary">
-                        Découvrir toutes les formations
-                    </a>
+                            <div class="flex flex-wrap justify-center gap-3">
+                                <a
+                                    href="{{ path('app_admin_dashboard') }}"
+                                    class="btn btn-primary"
+                                >
+                                    Tableau de bord
+                                </a>
+
+                                <a
+                                    href="{{ path('app_admin_enrollment_index') }}"
+                                    class="btn btn-outline"
+                                >
+                                    Consulter les inscriptions
+                                </a>
+                            </div>
+
+                        {% elseif is_granted('ROLE_TRAINER') %}
+                            <p class="py-6 text-lg">
+                                Retrouvez les formations qui vous sont attribuées,
+                                préparez vos modules et vos leçons,
+                                et consultez vos apprenants.
+                            </p>
+
+                            <div class="flex flex-wrap justify-center gap-3">
+                                <a
+                                    href="{{ path('app_trainer_course_index') }}"
+                                    class="btn btn-primary"
+                                >
+                                    Mes formations
+                                </a>
+
+                                <a
+                                    href="{{ path('app_profile') }}"
+                                    class="btn btn-outline"
+                                >
+                                    Mon profil
+                                </a>
+                            </div>
+
+                        {% elseif is_granted('ROLE_USER') %}
+                            <p class="py-6 text-lg">
+                                Poursuivez votre apprentissage, retrouvez vos leçons
+                                et découvrez de nouvelles formations.
+                            </p>
+
+                            <div class="flex flex-wrap justify-center gap-3">
+                                <a
+                                    href="{{ path('app_learner_course_index') }}"
+                                    class="btn btn-primary"
+                                >
+                                    Mes formations suivies
+                                </a>
+
+                                <a
+                                    href="{{ path('app_cart_index') }}"
+                                    class="btn btn-outline"
+                                >
+                                    Mon panier
+                                </a>
+                            </div>
+
+                        {% else %}
+                            <p class="py-6 text-lg">
+                                Retrouvez les informations de votre compte.
+                            </p>
+
+                            <a
+                                href="{{ path('app_profile') }}"
+                                class="btn btn-primary"
+                            >
+                                Mon profil
+                            </a>
+                        {% endif %}
+
+                    {% else %}
+                        <h1 class="mt-6 text-4xl font-bold md:text-5xl">
+                            Développez vos compétences à votre rythme
+                        </h1>
+
+                        <p class="py-6 text-lg">
+                            Informatique, bureautique, design, langues et
+                            comptabilité : découvrez nos formations.
+                        </p>
+
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <a
+                                href="{{ path('app_course_index') }}"
+                                class="btn btn-primary"
+                            >
+                                Découvrir toutes les formations
+                            </a>
+
+                            <a
+                                href="{{ path('app_register') }}"
+                                class="btn btn-outline"
+                            >
+                                Créer un compte
+                            </a>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </section>
