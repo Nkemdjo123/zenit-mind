@@ -36,7 +36,14 @@
                         Connectez-vous à votre compte Zenit-mind.
                     </p>
 
-                    {% if error %}
+                    {% if loginBlocked %}
+                        <div role="alert" class="alert alert-error mb-4">
+                            <span>
+                                Trop de tentatives de connexion.
+                                Veuillez attendre avant de réessayer.
+                            </span>
+                        </div>
+                    {% elseif error %}
                         <div role="alert" class="alert alert-error mb-4">
                             <span>
                                 {{ error.messageKey|trans(error.messageData, 'security') }}
@@ -48,6 +55,8 @@
                         action="{{ path('app_login') }}"
                         method="post"
                         class="flex flex-col gap-5"
+                        data-controller="login-throttle"
+                        data-login-throttle-seconds-value="{{ retryAfterSeconds }}"
                     >
                         <div>
                             <label for="username" class="mb-2 block font-medium">
@@ -88,9 +97,26 @@
                             data-controller="csrf-protection"
                             value="{{ csrf_token('authenticate') }}"
                         >
+{# desactiver le boutton en cas de trois tentatives #}
+                       {% if loginBlocked %}
+                            <p class="font-semibold text-red-600">
+                                Nouvelle tentative dans
+                                <span
+                                    data-login-throttle-target="countdown"
+                                    role="timer"
+                                    aria-live="off"
+                                >
+                                    {{ retryAfterSeconds }} seconde(s)
+                                </span>.
+                            </p>
+                        {% endif %}
 
-                        <button type="submit" class="btn btn-primary w-full">
-                            Se connecter
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-full"
+                            {% if loginBlocked %}disabled{% endif %}
+                        >
+                            {{ loginBlocked ? 'Connexion temporairement bloquée' : 'Se connecter' }}
                         </button>
                     </form>
                 {% endif %}
