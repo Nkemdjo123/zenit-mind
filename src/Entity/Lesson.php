@@ -92,7 +92,7 @@ class Lesson
         return $this->content;
     }
 
-    public function setContent(string $content): static
+    public function setContent(?string $content): static
     {
         $content = $content !== null ? trim($content) : null;
         $this->content = $content === '' ? null : $content;
@@ -137,7 +137,7 @@ class Lesson
     }
 
     public function getDocumentName(): ?string
-{
+    {
         return $this->documentName;
     }
 
