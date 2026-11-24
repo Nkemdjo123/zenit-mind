@@ -98,6 +98,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lastActivityAt = null;
+
     /**
      * @var Collection<int, Course>
      */
@@ -510,5 +513,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
             static fn (string $storedHash): bool =>
                 !hash_equals($storedHash, $candidateHash)
         ));
+    }
+
+    public function getLastActivityAt(): ?\DateTimeImmutable
+    {
+        return $this->lastActivityAt;
+    }
+
+    public function setLastActivityAt(
+        ?\DateTimeImmutable $lastActivityAt,
+    ): static {
+        $this->lastActivityAt = $lastActivityAt;
+
+        return $this;
     }
 }

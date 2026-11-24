@@ -162,6 +162,130 @@
         </div>
     </section>
 
+    <section
+        id="activite"
+        class="card mt-8 border border-base-300 bg-base-100"
+        aria-labelledby="activity-title"
+    >
+        <div class="card-body">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="activity-title" class="card-title">
+                    Utilisateurs récemment actifs
+                </h2>
+
+                <a
+                    href="{{ path('app_admin_dashboard', {
+                        _fragment: 'activite'
+                    }) }}"
+                    class="btn btn-outline btn-sm"
+                >
+                    Actualiser
+                </a>
+            </div>
+
+            <p class="mb-4 text-sm opacity-70">
+                {{ recentlyActiveCount }} utilisateur(s) ayant navigué
+                durant les cinq dernières minutes.
+                La liste se met à jour lorsque vous actualisez la page.
+            </p>
+
+            <div class="overflow-x-auto">
+                <table class="table">
+                    <caption class="sr-only">
+                        Dernière activité des utilisateurs
+                    </caption>
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Utilisateur</th>
+                            <th scope="col">Rôle</th>
+                            <th scope="col">Dernière activité</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for account in recentlyActiveUsers %}
+                            <tr>
+                                <td>
+                                    <p class="font-semibold">
+                                        {{ account.firstName }}
+                                        {{ account.lastName }}
+                                    </p>
+
+                                    <p class="break-all text-sm opacity-70">
+                                        {{ account.email }}
+                                    </p>
+                                </td>
+
+                                <td>
+                                    {% if 'ROLE_ADMIN' in account.roles %}
+                                        Administrateur
+                                    {% elseif 'ROLE_TRAINER' in account.roles %}
+                                        Formateur
+                                    {% else %}
+                                        Apprenant
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <time
+                                        datetime="{{ account.lastActivityAt|date('c') }}"
+                                    >
+                                        {{ account.lastActivityAt|date(
+                                            'd/m/Y à H:i:s',
+                                            'Europe/Brussels'
+                                        ) }}
+                                    </time>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3" class="py-6 text-center">
+                                    Aucun utilisateur récemment actif.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if activityPages > 1 %}
+                <nav
+                    aria-label="Pagination des utilisateurs récemment actifs"
+                    class="mt-6 flex flex-wrap items-center justify-center gap-4"
+                >
+                    {% if activityPage > 1 %}
+                        <a
+                            href="{{ path('app_admin_dashboard', {
+                                activite: activityPage - 1,
+                                _fragment: 'activite'
+                            }) }}"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Précédent
+                        </a>
+                    {% endif %}
+
+                    <span>
+                        Page {{ activityPage }} sur {{ activityPages }}
+                    </span>
+
+                    {% if activityPage < activityPages %}
+                        <a
+                            href="{{ path('app_admin_dashboard', {
+                                activite: activityPage + 1,
+                                _fragment: 'activite'
+                            }) }}"
+                            class="btn btn-outline btn-sm"
+                        >
+                            Suivant
+                        </a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    </section>
+
     {% if hiddenCommentCount > 0 %}
         <section class="card mt-8 border border-warning bg-base-100">
             <div class="card-body">

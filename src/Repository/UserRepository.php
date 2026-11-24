@@ -104,8 +104,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
                 ->setParameter('active', $status === 'active');
         }
 
-        // Recherche des rôles dans leur représentation JSON sous MySQL.
-        // Les guillemets délimitent le rôle et ! échappe le caractère _.
+
         if ($role === 'admin') {
             $queryBuilder
                 ->andWhere("account.roles LIKE :adminRole ESCAPE '!'")
@@ -126,5 +125,91 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             $queryBuilder->getQuery(),
             Window::fromPageNumberAndSize($page, $limit)
         );
+    }
+    // utilisateur actif
+
+    public function recordActivity(int $userId): void
+    {
+        $now = new \DateTimeImmutable();
+        $threshold = $now->modify('-1 minute');
+
+        $this->getEntityManager()
+            ->createQueryBuilder()
+            ->update(User::class, 'account')
+            ->set('account.lastActivityAt', ':now')
+            ->where('account.id = :id')
+            ->andWhere('account.isActive = :active')
+            ->andWhere('account.isVerified = :verified')
+            ->andWhere(
+                'account.lastActivityAt IS NULL
+                OR account.lastActivityAt <= :threshold'
+            )
+            ->setParameter('now', $now, \Doctrine\DBAL\Types\Types::DATETIME_IMMUTABLE)
+            ->setParameter(
+                'threshold',
+                $threshold,
+                \Doctrine\DBAL\Types\Types::DATETIME_IMMUTABLE
+            )
+            ->setParameter('id', $userId)
+            ->setParameter('active', true)
+            ->setParameter('verified', true)
+            ->getQuery()
+            ->execute();
+    }
+    /**
+     * @return array{
+     *     users: array,
+     *     total: int,
+     *     pages: int
+     * }
+     */
+    public function findRecentlyActivePage(
+        \DateTimeImmutable $since,
+        int $page = 1,
+        int $limit = 10,
+    ): array {
+        $page = max(1, $page);
+        $limit = max(1, min(100, $limit));
+
+        $builder = $this->createQueryBuilder('account')
+            ->andWhere('account.lastActivityAt >= :since')
+            ->andWhere('account.isActive = :active')
+            ->andWhere('account.isVerified = :verified')
+            ->setParameter(
+                'since',
+                $since,
+                \Doctrine\DBAL\Types\Types::DATETIME_IMMUTABLE
+            )
+            ->setParameter('active', true)
+            ->setParameter('verified', true);
+
+        $countBuilder = clone $builder;
+
+        $total = (int) $countBuilder
+            ->select('COUNT(account.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $users = $builder
+            ->select(
+                'account.id',
+                'account.firstName',
+                'account.lastName',
+                'account.email',
+                'account.roles',
+                'account.lastActivityAt'
+            )
+            ->orderBy('account.lastActivityAt', 'DESC')
+            ->addOrderBy('account.id', 'DESC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
+
+        return [
+            'users' => $users,
+            'total' => $total,
+            'pages' => max(1, (int) ceil($total / $limit)),
+        ];
     }
 }
